@@ -42,6 +42,9 @@ Route::prefix('student')->name('student.')->group(function () {
     Route::middleware('auth:student')->group(function () {
         Route::post('/logout', [Student\AuthController::class, 'logout'])->name('logout');
         Route::get('/', [Student\PortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/courses/{course}', [Student\CourseController::class, 'show'])->name('course');
+        Route::get('/lessons/{lesson}', [Student\CourseController::class, 'lesson'])->name('lesson');
+        Route::get('/files/{file}', [Student\CourseController::class, 'file'])->name('file');
         Route::get('/profile', [Student\PortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [Student\PortalController::class, 'updateProfile'])->name('profile.update');
         Route::put('/password', [Student\PortalController::class, 'updatePassword'])->name('password.update');
@@ -69,6 +72,17 @@ Route::prefix('admin')->group(function () {
         // Each group below is one area of the panel. A staff member's role decides which areas they can open.
         Route::middleware('area:content')->group(function () {
             Route::resource('courses', Admin\CourseController::class)->except('show');
+            Route::get('courses/{course}/content', [Admin\ContentController::class, 'index'])->name('content.index');
+            Route::post('courses/{course}/modules', [Admin\ContentController::class, 'storeModule'])->name('modules.store');
+            Route::put('modules/{module}', [Admin\ContentController::class, 'updateModule'])->name('modules.update');
+            Route::delete('modules/{module}', [Admin\ContentController::class, 'destroyModule'])->name('modules.destroy');
+            Route::get('modules/{module}/lessons/create', [Admin\ContentController::class, 'createLesson'])->name('lessons.create');
+            Route::post('modules/{module}/lessons', [Admin\ContentController::class, 'storeLesson'])->name('lessons.store');
+            Route::get('lessons/{lesson}/edit', [Admin\ContentController::class, 'editLesson'])->name('lessons.edit');
+            Route::put('lessons/{lesson}', [Admin\ContentController::class, 'updateLesson'])->name('lessons.update');
+            Route::delete('lessons/{lesson}', [Admin\ContentController::class, 'destroyLesson'])->name('lessons.destroy');
+            Route::get('lesson-files/{file}', [Admin\ContentController::class, 'file'])->name('lesson-files.show');
+            Route::delete('lesson-files/{file}', [Admin\ContentController::class, 'destroyFile'])->name('lesson-files.destroy');
             Route::post('courses/{course}/intakes', [Admin\IntakeController::class, 'store'])->name('intakes.store');
             Route::put('intakes/{intake}', [Admin\IntakeController::class, 'update'])->name('intakes.update');
             Route::delete('intakes/{intake}', [Admin\IntakeController::class, 'destroy'])->name('intakes.destroy');

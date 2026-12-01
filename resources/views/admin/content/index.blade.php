@@ -1,0 +1,88 @@
+@extends('layouts.admin')
+@section('title', 'Course content')
+
+@section('content')
+<div class="head">
+    <div>
+        <h1>Course content</h1>
+        <p class="sub">{{ $course->title }}</p>
+    </div>
+    <div class="head__actions">
+        <a class="btn btn--plain" href="{{ route('admin.courses.index') }}">Back to courses</a>
+        <a class="btn btn--plain" href="{{ route('admin.courses.edit', $course) }}">Course details</a>
+    </div>
+</div>
+<p class="muted" style="margin-bottom: 20px">Enrolled students see these modules and lessons in the student portal, in this order. A lesson marked "Hidden" is not shown to students.</p>
+
+@forelse ($modules as $module)
+    <div class="panel module">
+        <form method="post" action="{{ route('admin.modules.update', $module) }}" class="module__head">
+            @csrf @method('put')
+            <div class="field module__title">
+                <label for="module-title-{{ $module->id }}">Module title</label>
+                <input id="module-title-{{ $module->id }}" name="title" type="text" value="{{ $module->title }}" required>
+            </div>
+            <div class="field module__position">
+                <label for="module-position-{{ $module->id }}">Position</label>
+                <input id="module-position-{{ $module->id }}" name="position" type="number" min="0" value="{{ $module->position }}">
+            </div>
+            <div class="field module__summary">
+                <label for="module-summary-{{ $module->id }}">Short summary (optional)</label>
+                <input id="module-summary-{{ $module->id }}" name="summary" type="text" maxlength="500" value="{{ $module->summary }}">
+            </div>
+            <button class="btn btn--plain" type="submit">Save module</button>
+        </form>
+        <div class="table-wrap">
+            <table class="table--compact">
+                <thead><tr><th>Position</th><th>Lesson</th><th>Video</th><th>Files</th><th>Shown</th><th><span class="vh">Actions</span></th></tr></thead>
+                <tbody>
+                    @forelse ($module->lessons as $lesson)
+                        <tr>
+                            <td>{{ $lesson->position }}</td>
+                            <td><a href="{{ route('admin.lessons.edit', $lesson) }}">{{ $lesson->title }}</a></td>
+                            <td>{{ $lesson->video_url ? 'Yes' : 'No' }}</td>
+                            <td>{{ $lesson->files->count() }}</td>
+                            <td><span @class(['tag', 'tag--ok' => $lesson->is_published, 'tag--off' => ! $lesson->is_published])>{{ $lesson->is_published ? 'Shown' : 'Hidden' }}</span></td>
+                            <td class="actions">
+                                <a href="{{ route('admin.lessons.edit', $lesson) }}">Edit</a>
+                                <form method="post" action="{{ route('admin.lessons.destroy', $lesson) }}" onsubmit="return confirm('Delete this lesson and its files?')">
+                                    @csrf @method('delete')
+                                    <button class="link-danger" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6">No lessons in this module yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="form__actions" style="margin-top: 16px">
+            <a class="btn" href="{{ route('admin.lessons.create', $module) }}">Add a lesson</a>
+            <form method="post" action="{{ route('admin.modules.destroy', $module) }}" onsubmit="return confirm('Delete this module with all its lessons and files? This cannot be undone.')">
+                @csrf @method('delete')
+                <button class="btn btn--plain" type="submit">Delete module</button>
+            </form>
+        </div>
+    </div>
+@empty
+    <div class="panel"><p>This course has no content yet. Add the first module below.</p></div>
+@endforelse
+
+<div class="panel">
+    <h2>Add a module</h2>
+    <form method="post" action="{{ route('admin.modules.store', $course) }}" class="form">
+        @csrf
+        <div class="field">
+            <label for="title">Module title</label>
+            <input id="title" name="title" type="text" value="{{ old('title') }}" required>
+            <small>For example: Module 1: Introduction to quality management.</small>
+        </div>
+        <div class="field">
+            <label for="summary">Short summary (optional)</label>
+            <input id="summary" name="summary" type="text" maxlength="500" value="{{ old('summary') }}">
+        </div>
+        <div class="form__actions"><button class="btn" type="submit">Add module</button></div>
+    </form>
+</div>
+@endsection

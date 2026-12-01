@@ -844,3 +844,33 @@ dd { margin: 4px 0 0; color: var(--muted); }
 .otp__resend button { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--orange-text); text-decoration: underline; cursor: pointer; }
 .otp + .pay-card { margin-top: 28px; }
 @media (max-width: 600px) { .otp { padding: 24px 20px; } }
+
+/* Student portal: course outline and lesson */
+.outline { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--navy); border-radius: 0 0 28px 0; margin-bottom: 26px; }
+.outline__head { display: flex; gap: 16px; align-items: flex-start; padding: 22px 24px; background: var(--tint); border-bottom: 1px solid var(--line); }
+.outline__head h2 { font-size: 22px; }
+.outline__head p { color: var(--muted); margin-top: 4px; }
+.outline__number { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--navy); color: #fff; font-weight: 700; font-size: 18px; border-radius: 0 0 12px 0; }
+.outline__lessons { list-style: none; margin: 0; padding: 0; }
+.outline__lessons li + li { border-top: 1px solid var(--line); }
+.outline__lessons a { display: flex; gap: 14px; align-items: center; padding: 16px 24px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.outline__lessons a:hover { background: var(--tint); color: var(--navy); }
+.outline__lessons a i { color: var(--orange-text); font-size: 20px; width: 22px; text-align: center; }
+.outline__lessons a span { flex: 1; min-width: 0; }
+.outline__lessons a small { color: var(--muted); font-weight: 400; flex: none; }
+.outline__empty { padding: 16px 24px; color: var(--muted); }
+.lesson { display: flex; flex-direction: column; gap: 28px; }
+.text-link--back { align-self: flex-start; }
+.lesson__video { position: relative; aspect-ratio: 16 / 9; background: var(--navy-deep); border-radius: 0 0 28px 0; overflow: hidden; box-shadow: 0 18px 36px rgba(15, 30, 69, 0.18); }
+.lesson__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lesson__files { background: var(--tint); border: 1px solid var(--line); border-left: 6px solid var(--orange); padding: 22px 24px; }
+.lesson__files h2 { font-size: 20px; margin-bottom: 12px; }
+.lesson__files ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lesson__files a { display: flex; gap: 12px; align-items: center; padding: 10px 0; color: var(--navy); font-weight: 600; text-decoration: none; }
+.lesson__files a:hover span { text-decoration: underline; }
+.lesson__files a i { color: var(--orange-text); font-size: 22px; width: 24px; text-align: center; }
+.lesson__files a span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lesson__files a small { color: var(--muted); font-weight: 400; flex: none; }
+.lesson__nav { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; padding-top: 26px; border-top: 1px solid var(--line); }
+.text-link--back::after { content: none; }
+.text-link--back::before { content: "\2190"; display: inline-block; margin-right: 8px; }

@@ -18,6 +18,7 @@
                     <td><span @class(['tag', 'tag--ok' => $course->is_published])>{{ $course->is_published ? 'Published' : 'Hidden' }}</span></td>
                     <td class="actions">
                         <a href="{{ route('admin.courses.edit', $course) }}">Edit</a>
+                        <a href="{{ route('admin.content.index', $course) }}">Content</a>
                         <form method="post" action="{{ route('admin.courses.destroy', $course) }}" onsubmit="return confirm('Delete this course?')">
                             @csrf @method('delete')
                             <button class="link-danger" type="submit">Delete</button>

@@ -42,6 +42,12 @@ class Student extends Authenticatable
         return $this->hasMany(Order::class, 'customer_email', 'email')->latest();
     }
 
+    /** Enrolled means an application for the course that was approved and paid. */
+    public function isEnrolledOn(Course $course): bool
+    {
+        return $this->is_active && $this->applications()->where('course_id', $course->id)->where('status', 'enrolled')->exists();
+    }
+
     public function activate(): void
     {
         if (! $this->is_active) {

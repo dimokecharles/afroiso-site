@@ -202,3 +202,11 @@ h3 { font-size: 15px; margin: 0 0 8px; color: #0F1E45; }
 .doc-list i { color: #B84A00; font-size: 22px; margin-top: 2px; }
 .doc-list span { display: grid; gap: 2px; min-width: 0; }
 .doc-list small { color: #4A5568; overflow-wrap: anywhere; }
+
+/* Course content */
+.module__head { display: grid; grid-template-columns: minmax(0, 3fr) 110px; gap: 12px 16px; align-items: end; margin-bottom: 18px; }
+.module__head .module__summary { grid-column: 1; }
+.module__head .btn { grid-column: 2; align-self: end; }
+.module__head .field { margin: 0; }
+.doc-list li form { flex: none; }
+@media (max-width: 640px) { .module__head { grid-template-columns: 1fr; } .module__head .btn { grid-column: 1; justify-self: start; } }

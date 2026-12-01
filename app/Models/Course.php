@@ -25,6 +25,11 @@ class Course extends Model
         return $query->where('is_published', true)->orderBy('sort_order')->orderBy('title');
     }
 
+    public function modules(): HasMany
+    {
+        return $this->hasMany(Module::class)->orderBy('position')->orderBy('id');
+    }
+
     public function intakes(): HasMany
     {
         return $this->hasMany(Intake::class)->orderBy('starts_on');

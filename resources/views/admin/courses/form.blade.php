@@ -4,7 +4,12 @@
 @section('content')
 <div class="head">
     <h1>{{ $course->exists ? 'Edit course' : 'Add a course' }}</h1>
-    <a class="btn btn--plain" href="{{ route('admin.courses.index') }}">Back to courses</a>
+    <div class="head__actions">
+        <a class="btn btn--plain" href="{{ route('admin.courses.index') }}">Back to courses</a>
+        @if ($course->exists)
+            <a class="btn" href="{{ route('admin.content.index', $course) }}">Course content</a>
+        @endif
+    </div>
 </div>
 <div class="panel">
     <form method="post" action="{{ $course->exists ? route('admin.courses.update', $course) : route('admin.courses.store') }}" class="form">

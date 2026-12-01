@@ -22,8 +22,8 @@
                         <p><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ $application->intake ? $application->intake->label() : 'Start date to be confirmed' }}</p>
                     </div>
                     <span @class(['portal-tag', 'portal-tag--ok' => $application->status === 'enrolled', 'portal-tag--wait' => in_array($application->status, ['submitted', 'needs-info', 'approved'])])>{{ $application->statusLabel() }}</span>
-                    @if ($application->status === 'enrolled')
-                        <p class="portal-course__note">Lessons, assessments and your certificate will appear here when the course opens. Our office will email your joining details before the start date.</p>
+                    @if ($application->status === 'enrolled' && $application->course)
+                        <a class="btn btn--accent btn--cut" href="{{ route('student.course', $application->course) }}">Open course<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                     @elseif ($application->status === 'approved' && $application->order)
                         <a class="btn btn--accent btn--cut" href="{{ $application->order->payUrl() }}">Pay invoice {{ $application->order->reference }}</a>
                     @elseif ($application->isOpen())
