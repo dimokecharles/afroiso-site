@@ -16,7 +16,7 @@ class Application extends Model
     /** A code is good for this many minutes and this many tries. */
     public const CODE_MINUTES = 10;
 
-    public const CODE_TRIES = 5;
+    public const CODE_TRIES = 3;
 
     public const STATUSES = [
         'unverified' => 'Email not confirmed yet',

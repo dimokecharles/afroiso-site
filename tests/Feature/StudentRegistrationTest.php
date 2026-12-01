@@ -93,13 +93,13 @@ class StudentRegistrationTest extends TestCase
         $this->post('/register/' . $application->token . '/verify', ['code' => $code])->assertStatus(403);
     }
 
-    public function test_code_stops_working_after_five_wrong_tries_or_ten_minutes_and_can_be_resent(): void
+    public function test_code_stops_working_after_three_wrong_tries_or_ten_minutes_and_can_be_resent(): void
     {
         $application = $this->start();
         $code = $this->codeFor($application);
         $wrong = $code === '000000' ? '111111' : '000000';
 
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < Application::CODE_TRIES; $i++) {
             $this->post('/register/' . $application->token . '/verify', ['code' => $wrong])->assertSessionHasErrors('code');
         }
         $this->post('/register/' . $application->token . '/verify', ['code' => $code])->assertSessionHasErrors('code');
