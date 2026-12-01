@@ -57,8 +57,12 @@
                 </tbody>
             </table>
         </div>
+        @foreach ($module->quizzes as $quiz)
+            <p class="quiz-row"><i class="fa-solid fa-list-check" aria-hidden="true"></i><a href="{{ route('admin.quizzes.edit', $quiz) }}">Quiz: {{ $quiz->title }}</a> <span @class(['tag', 'tag--ok' => $quiz->is_published, 'tag--off' => ! $quiz->is_published])>{{ $quiz->is_published ? 'Shown' : 'Hidden' }}</span></p>
+        @endforeach
         <div class="form__actions" style="margin-top: 16px">
             <a class="btn" href="{{ route('admin.lessons.create', $module) }}">Add a lesson</a>
+            <a class="btn btn--plain" href="{{ route('admin.quizzes.create', [$course, 'module' => $module->id]) }}">Add a quiz</a>
             <form method="post" action="{{ route('admin.modules.destroy', $module) }}" onsubmit="return confirm('Delete this module with all its lessons and files? This cannot be undone.')">
                 @csrf @method('delete')
                 <button class="btn btn--plain" type="submit">Delete module</button>
@@ -69,6 +73,14 @@
     <div class="panel"><p>This course has no content yet. Add the first module below.</p></div>
 @endforelse
 
+<div class="panel">
+    <h2>Final quiz</h2>
+    <p class="muted">A quiz at the end of the course, after all the modules.</p>
+    @foreach ($finalQuizzes as $quiz)
+        <p class="quiz-row"><i class="fa-solid fa-list-check" aria-hidden="true"></i><a href="{{ route('admin.quizzes.edit', $quiz) }}">{{ $quiz->title }}</a> ({{ $quiz->questions_count }} {{ $quiz->questions_count === 1 ? 'question' : 'questions' }}) <span @class(['tag', 'tag--ok' => $quiz->is_published, 'tag--off' => ! $quiz->is_published])>{{ $quiz->is_published ? 'Shown' : 'Hidden' }}</span></p>
+    @endforeach
+    <div class="form__actions"><a class="btn btn--plain" href="{{ route('admin.quizzes.create', $course) }}">Add a final quiz</a></div>
+</div>
 <div class="panel">
     <h2>Add a module</h2>
     <form method="post" action="{{ route('admin.modules.store', $course) }}" class="form">

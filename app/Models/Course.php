@@ -30,6 +30,11 @@ class Course extends Model
         return $this->hasMany(Module::class)->orderBy('position')->orderBy('id');
     }
 
+    public function quizzes(): HasMany
+    {
+        return $this->hasMany(Quiz::class)->orderBy('id');
+    }
+
     /** The lessons students can see, in order. Progress is counted against these. */
     public function publishedLessonIds(): array
     {

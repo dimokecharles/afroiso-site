@@ -18,7 +18,7 @@ class ContentController extends Controller
 
     public function index(Course $course)
     {
-        return view('admin.content.index', ['course' => $course, 'modules' => $course->modules()->with('lessons.files')->get()]);
+        return view('admin.content.index', ['course' => $course, 'modules' => $course->modules()->with(['lessons.files', 'quizzes'])->get(), 'finalQuizzes' => $course->quizzes()->whereNull('module_id')->withCount('questions')->get()]);
     }
 
     public function storeModule(Request $request, Course $course)

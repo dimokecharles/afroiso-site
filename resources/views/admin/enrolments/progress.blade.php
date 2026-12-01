@@ -39,4 +39,24 @@
         </table>
     </div>
 </div>
+@if ($quizzes->isNotEmpty())
+    <div class="panel">
+        <h2>Quiz results</h2>
+        <div class="table-wrap">
+            <table class="table--compact">
+                <thead><tr><th>Quiz</th><th>Pass mark</th><th>Attempts so far</th><th><span class="vh">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach ($quizzes as $quiz)
+                        <tr>
+                            <td>{{ $quiz->title }}{{ $quiz->is_published ? '' : ' (hidden)' }}</td>
+                            <td>{{ $quiz->pass_mark }}%</td>
+                            <td>{{ $quiz->attempts_count }}</td>
+                            <td class="actions"><a href="{{ route('admin.quizzes.results', $quiz) }}">Show results</a></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endif
 @endsection

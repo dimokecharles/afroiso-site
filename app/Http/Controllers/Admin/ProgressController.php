@@ -35,6 +35,7 @@ class ProgressController extends Controller
 
         return view('admin.enrolments.progress', [
             'course' => $course,
+            'quizzes' => $course->quizzes()->withCount('attempts')->get(),
             'rows' => $rows,
             'total' => $total,
             'finished' => $total > 0 ? $rows->where('percent', 100)->count() : 0,
