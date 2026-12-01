@@ -27,7 +27,7 @@ Route::post('/pay/{order:token}', [CheckoutController::class, 'pay'])->name('pay
 
 // Student registration and the student portal
 Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');
-Route::post('/register', [RegistrationController::class, 'store'])->name('register.store')->middleware('throttle:6,1');
+Route::post('/register', [RegistrationController::class, 'store'])->name('register.store')->middleware('throttle:10,1');
 Route::get('/register/{application:token}', [RegistrationController::class, 'show'])->name('register.status');
 Route::post('/register/{application:token}/documents', [RegistrationController::class, 'addDocuments'])->name('register.documents')->middleware('throttle:10,1');
 Route::prefix('student')->name('student.')->group(function () {
@@ -53,7 +53,7 @@ Route::prefix('admin')->group(function () {
     Route::get('/login', [Admin\AuthController::class, 'show'])->name('login');
     Route::post('/login', [Admin\AuthController::class, 'login'])->name('login.attempt')->middleware('throttle:10,1');
 
-    Route::middleware(['auth', 'area:self'])->name('admin.')->group(function () {
+    Route::middleware(['auth:web', 'area:self'])->name('admin.')->group(function () {
         Route::post('/logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('account', [Admin\AccountController::class, 'edit'])->name('account');
