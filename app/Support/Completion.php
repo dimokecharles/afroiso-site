@@ -63,7 +63,8 @@ class Completion
                 'student_id' => $student->id,
                 'course_id' => $course->id,
             ]);
-            $certificate->update(['number' => 'AISO-' . now()->format('Y') . '-' . str_pad((string) $certificate->id, 5, '0', STR_PAD_LEFT)]);
+            // The same pattern as the classroom certificates (AFI-A-2026-0001), with CMP for a certificate of completion.
+            $certificate->update(['number' => 'AFI-CMP-' . now()->format('Y') . '-' . str_pad((string) $certificate->id, 4, '0', STR_PAD_LEFT)]);
 
             return $certificate;
         });

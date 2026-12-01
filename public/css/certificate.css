@@ -1,0 +1,50 @@
+/* The student's certificate: screen preview and A4 landscape print. Layout follows the Afro ISO Institute certificate templates. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #E6EAF1; color: #1E293B; font-family: "Inter", "Public Sans", Arial, sans-serif; line-height: 1.45; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 18px; }
+.bar a, .bar button { font: inherit; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 14px; padding: 12px 20px; border: 2px solid #0F1E45; background: #fff; color: #0F1E45; text-decoration: none; cursor: pointer; }
+.bar button { background: #F47216; border-color: #F47216; color: #1B2333; }
+
+/* The sheet keeps A4 landscape proportions (297 x 210) and scales with its width: 1cqw is 1% of the sheet's width. */
+.sheet { container-type: inline-size; width: min(1120px, calc(100% - 24px)); margin: 0 auto 32px; box-shadow: 0 18px 40px rgba(15, 30, 69, .18); }
+.cert { position: relative; aspect-ratio: 297 / 210; background: #F4FAFB; padding: 2.5cqw; font-size: 1.42cqw; overflow: hidden; }
+.cert__rope { position: absolute; inset: .45cqw; border: 1.6cqw solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cg stroke='%239A8F52' stroke-width='9'%3E%3Cpath d='M24 12 q6 -9 12 0 t12 0'/%3E%3Cpath d='M24 60 q6 9 12 0 t12 0'/%3E%3Cpath d='M12 24 q-9 6 0 12 t0 12'/%3E%3Cpath d='M60 24 q9 6 0 12 t0 12'/%3E%3C/g%3E%3Cg stroke='%2356B6B0' stroke-width='1.6'%3E%3Cpath d='M24 9 q6 -9 12 0 t12 0'/%3E%3Cpath d='M24 63 q6 9 12 0 t12 0'/%3E%3Cpath d='M9 24 q-9 6 0 12 t0 12'/%3E%3Cpath d='M63 24 q9 6 0 12 t0 12'/%3E%3C/g%3E%3Cg stroke='%23E8742A' stroke-width='1.6'%3E%3Cpath d='M24 15 q6 -9 12 0 t12 0'/%3E%3Cpath d='M24 57 q6 9 12 0 t12 0'/%3E%3Cpath d='M15 24 q-9 6 0 12 t0 12'/%3E%3Cpath d='M57 24 q9 6 0 12 t0 12'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%239A8F52'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='60' cy='12' r='9'/%3E%3Ccircle cx='12' cy='60' r='9'/%3E%3Ccircle cx='60' cy='60' r='9'/%3E%3C/g%3E%3C/svg%3E") 24 round; pointer-events: none; }
+.cert__inner { position: relative; height: 100%; background: #fff; border: .09cqw solid #64748B; padding: .3cqw; }
+.cert__frame { position: relative; height: 100%; border: .32cqw solid #F26A1B; padding: 2.6cqw 4cqw 2.4cqw; display: flex; flex-direction: column; overflow: hidden; }
+.cert__rosette { position: absolute; left: 50%; top: 52%; width: 70cqw; height: 53cqw; transform: translate(-50%, -50%); pointer-events: none; }
+.cert__frame > *:not(.cert__rosette) { position: relative; }
+
+.cert__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2cqw; }
+.cert__logo { width: 19cqw; height: auto; display: block; mix-blend-mode: multiply; }
+.cert__ref { text-align: right; color: #334155; font-size: 1.32cqw; line-height: 1.6; }
+.cert__ref strong { color: #0F1E45; }
+
+.cert__body { text-align: center; margin-top: -.4cqw; }
+.cert__title { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; font-weight: 700; font-size: 3.5cqw; line-height: 1.15; color: #0F1E45; margin: 0; }
+.cert__rule { width: 8.6cqw; height: .26cqw; background: #F26A1B; margin: .9cqw auto 1.1cqw; }
+.cert__line { margin: 0; color: #334155; }
+.cert__name { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; font-weight: 700; font-size: 3.2cqw; line-height: 1.15; color: #0F1E45; text-transform: uppercase; margin: .25cqw 0 .5cqw; overflow-wrap: anywhere; }
+.cert__course { font-weight: 700; font-size: 1.95cqw; line-height: 1.25; color: #0F1E45; margin: .45cqw auto 0; max-width: 62cqw; }
+
+.cert__band { margin-top: 2.4cqw; background: #FDEEE5; padding: 1.4cqw 1.7cqw; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6cqw; text-align: left; }
+.cert__band dt { font-weight: 700; color: #0F1E45; }
+.cert__band dd { margin: .25cqw 0 0; color: #1E293B; }
+.cert__band div { margin: 0; }
+.cert__note { margin: 1.2cqw 0 0; border: .09cqw dashed #64748B; padding: .9cqw 1.2cqw; font-size: 1.16cqw; color: #334155; text-align: left; }
+
+.cert__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 2.6cqw; }
+.cert__sign { flex: 1 1 0; max-width: 24cqw; border-top: .1cqw solid #0F1E45; padding-top: .7cqw; min-height: 4.4cqw; }
+.cert__sign strong { display: block; color: #0F1E45; min-height: 1.45em; }
+.cert__sign span { color: #334155; }
+.cert__verify { display: flex; align-items: center; gap: 1.6cqw; text-align: right; font-size: 1.24cqw; color: #334155; line-height: 1.55; margin-left: auto; }
+.cert__verify strong { display: block; color: #0F1E45; }
+.cert__verify svg { width: 7.6cqw; height: 7.6cqw; display: block; flex: none; }
+
+@media print {
+    @page { size: A4 landscape; margin: 0; }
+    html, body { width: 297mm; height: 210mm; }
+    body { background: #fff; }
+    .bar { display: none; }
+    .sheet { width: 297mm; margin: 0; box-shadow: none; }
+    .cert { height: 210mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+}

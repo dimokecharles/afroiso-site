@@ -66,7 +66,7 @@ class CompletionCertificateTest extends TestCase
         $this->actingAs($student, 'student')->post('/student/lessons/' . $this->lessons[1]->id . '/complete')->assertRedirect('/student/courses/internal-auditor');
 
         $certificate = Certificate::first();
-        $this->assertSame('AISO-' . now()->format('Y') . '-' . str_pad((string) $certificate->id, 5, '0', STR_PAD_LEFT), $certificate->number);
+        $this->assertSame('AFI-CMP-' . now()->format('Y') . '-' . str_pad((string) $certificate->id, 4, '0', STR_PAD_LEFT), $certificate->number);
         $this->assertSame(['Tendai Ncube', 'Internal Auditor', 'valid', $student->id, $this->course->id], [$certificate->holder_name, $certificate->course_title, $certificate->status, $certificate->student_id, $certificate->course_id]);
         $this->assertNotNull(Application::first()->completed_at);
         Mail::assertSent(CertificateIssued::class, fn ($mail) => $mail->hasTo('tendai@example.com'));
@@ -79,7 +79,14 @@ class CompletionCertificateTest extends TestCase
         $this->actingAs($student, 'student')->get('/student/courses/internal-auditor')->assertOk()->assertSee('You have completed this course')->assertSee($certificate->number);
         $this->actingAs($student, 'student')->get('/student')->assertOk()->assertSee('My certificates')->assertSee($certificate->number);
         $this->actingAs($student, 'student')->get('/student/certificates/' . $certificate->id)
-            ->assertOk()->assertSee('Certificate of completion')->assertSee('Tendai Ncube')->assertSee($certificate->number)->assertSee('<svg', false);
+            ->assertOk()->assertSee('Certificate of Completion')->assertSee('Tendai Ncube')->assertSee($certificate->number)
+            ->assertSee('Completed 2 lessons')->assertSee('Director, Afro ISO Institute')->assertSee('Scan to verify this certificate')->assertSee('cert__verify', false);
+
+        // The signatory names come from Website text, or from the course's facilitator.
+        $facilitator = User::factory()->create(['role' => 'facilitator', 'name' => 'Farai Marker']);
+        $facilitator->facilitatedCourses()->sync([$this->course->id]);
+        \App\Support\SiteText::set('certificate.director', 'N. S. Ndlovu');
+        $this->actingAs($student, 'student')->get('/student/certificates/' . $certificate->id)->assertOk()->assertSee('Farai Marker')->assertSee('N. S. Ndlovu');
         // The public Verify page confirms it.
         $this->get('/verify?number=' . $certificate->number)->assertOk()->assertSee('This certificate is valid')->assertSee('Tendai Ncube');
     }

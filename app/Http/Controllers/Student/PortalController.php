@@ -30,7 +30,27 @@ class PortalController extends Controller
         abort_unless($certificate->student_id === $request->user('student')->id, 403);
         abort_unless($certificate->status === 'valid', 404);
 
+        $student = $request->user('student');
+        $course = $certificate->course_id ? \App\Models\Course::find($certificate->course_id) : null;
+        $application = $course ? $student->applications()->where('course_id', $course->id)->with('intake')->first() : null;
+        $standing = $course ? \App\Support\Completion::standing($student, $course) : null;
+
+        // What was done, in words: "Completed 24 lessons; passed 3 quizzes and 1 assignment".
+        $count = fn (int $number, string $word) => $number . ' ' . $word . ($number === 1 ? '' : ($word === 'quiz' ? 'zes' : 's'));
+        $passed = $standing ? array_filter([
+            $standing['quizzes']['total'] ? $count($standing['quizzes']['total'], 'quiz') : null,
+            $standing['assignments']['total'] ? $count($standing['assignments']['total'], 'assignment') : null,
+        ]) : [];
+        $result = $standing && $standing['lessons']['total'] ? 'Completed ' . $count($standing['lessons']['total'], 'lesson') : 'Completed the course';
+        $result .= $passed ? '; passed ' . implode(' and ', $passed) : '';
+
         return view('student.certificate', [
+            'delivery' => $course?->delivery ?: 'E-learning',
+            'period' => ($application?->intake ? $application->intake->starts_on->format('j F Y') : ($application?->created_at?->format('j F Y') ?? $certificate->issued_on->format('j F Y'))) . ' to ' . $certificate->issued_on->format('j F Y'),
+            'result' => $result,
+            // The course's first facilitator signs as lead facilitator, unless a name is set under Website text.
+            'facilitator' => \App\Support\SiteText::get('certificate.facilitator') ?: (string) $course?->facilitators()->orderBy('name')->value('name'),
+            'director' => \App\Support\SiteText::get('certificate.director'),
             'certificate' => $certificate,
             'qr' => preg_replace('/^<\?xml[^>]*\?>\s*/', '', \App\Support\QrCode::svg(route('verify', ['number' => $certificate->number]))),
         ]);

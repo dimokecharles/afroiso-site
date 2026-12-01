@@ -33,6 +33,18 @@ return [
             'kind' => 'paragraph',
             'default' => 'To make ISO standards practical and within reach for African professionals and organisations, through e-learning, hands-on consulting and clear publications.',
         ],
+        'certificate.director' => [
+            'label' => 'Certificates: name of the Director',
+            'group' => 'Certificates',
+            'kind' => 'line',
+            'default' => '',
+        ],
+        'certificate.facilitator' => [
+            'label' => 'Certificates: name of the lead facilitator (leave empty to use the course\'s facilitator)',
+            'group' => 'Certificates',
+            'kind' => 'line',
+            'default' => '',
+        ],
         'policy.privacy-policy' => ['label' => 'Privacy policy', 'group' => 'Policies', 'kind' => 'page', 'default' => ''],
         'policy.refund-policy' => ['label' => 'Refund policy', 'group' => 'Policies', 'kind' => 'page', 'default' => ''],
         'policy.terms' => ['label' => 'Terms and conditions', 'group' => 'Policies', 'kind' => 'page', 'default' => ''],
