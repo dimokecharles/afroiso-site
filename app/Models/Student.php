@@ -48,6 +48,11 @@ class Student extends Authenticatable
         return $this->is_active && $this->applications()->where('course_id', $course->id)->where('status', 'enrolled')->exists();
     }
 
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class)->latest('issued_on');
+    }
+
     public function progress(): HasMany
     {
         return $this->hasMany(LessonProgress::class);

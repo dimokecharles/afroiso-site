@@ -47,6 +47,10 @@ class QuizController extends Controller
             'percent' => $percent, 'passed' => $percent >= $quiz->pass_mark, 'answers' => $answers,
         ]);
 
+        if ($attempt->passed) {
+            \App\Support\Completion::check($student, $quiz->course);
+        }
+
         return redirect()->route('student.quiz.result', $attempt);
     }
 

@@ -52,6 +52,7 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::get('/quizzes/{quiz}', [Student\QuizController::class, 'show'])->name('quiz');
         Route::post('/quizzes/{quiz}', [Student\QuizController::class, 'submit'])->name('quiz.submit')->middleware('throttle:20,1,quiz');
         Route::get('/quiz-results/{attempt}', [Student\QuizController::class, 'result'])->name('quiz.result');
+        Route::get('/certificates/{certificate}', [Student\PortalController::class, 'certificate'])->name('certificate');
         Route::get('/profile', [Student\PortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [Student\PortalController::class, 'updateProfile'])->name('profile.update');
         Route::put('/password', [Student\PortalController::class, 'updatePassword'])->name('password.update');

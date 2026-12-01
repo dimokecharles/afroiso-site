@@ -21,7 +21,7 @@
     @endif
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Student</th><th>Email</th><th>Intake</th><th>Progress</th><th>Lessons done</th><th>Last lesson completed</th></tr></thead>
+            <thead><tr><th>Student</th><th>Email</th><th>Intake</th><th>Progress</th><th>Lessons done</th><th>Last lesson completed</th><th>Certificate</th></tr></thead>
             <tbody>
                 @forelse ($rows as $row)
                     <tr>
@@ -31,9 +31,10 @@
                         <td><span class="meter"><span style="width: {{ $row['percent'] }}%"></span></span>{{ $row['percent'] }}%</td>
                         <td>{{ $row['done'] }} of {{ $total }}</td>
                         <td>{{ $row['last'] ? \Illuminate\Support\Carbon::parse($row['last'])->format('j M Y') : 'Not started' }}</td>
+                        <td>@if ($row['completed'])<span class="tag tag--ok">Issued {{ $row['completed']->format('j M Y') }}</span>@else Not yet @endif</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6">No students are enrolled on this course yet.</td></tr>
+                    <tr><td colspan="7">No students are enrolled on this course yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

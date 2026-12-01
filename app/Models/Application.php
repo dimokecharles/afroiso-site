@@ -40,7 +40,7 @@ class Application extends Model
 
     protected $hidden = ['verify_code'];
 
-    protected $casts = ['is_sponsored' => 'boolean', 'reviewed_at' => 'datetime', 'accepted_terms_at' => 'datetime', 'verify_expires_at' => 'datetime', 'verify_sent_at' => 'datetime'];
+    protected $casts = ['is_sponsored' => 'boolean', 'reviewed_at' => 'datetime', 'accepted_terms_at' => 'datetime', 'verify_expires_at' => 'datetime', 'verify_sent_at' => 'datetime', 'completed_at' => 'datetime'];
 
     protected static function booted(): void
     {

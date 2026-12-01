@@ -18,6 +18,26 @@
         @if (session('status'))
             <div class="form-ok" role="status">{{ session('status') }}</div>
         @endif
+        @if ($certificate && $certificate->status === 'valid')
+            <div class="result result--pass" role="status">
+                <i class="fa-solid fa-award" aria-hidden="true"></i>
+                <div>
+                    <h2>You have completed this course</h2>
+                    <p>Certificate {{ $certificate->number }}, issued on {{ $certificate->issued_on->format('j F Y') }}.</p>
+                    <a class="btn btn--accent btn--cut" href="{{ route('student.certificate', $certificate) }}">View my certificate<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        @elseif ($standing['quizzes']['total'] + $standing['assignments']['total'] > 0)
+            <ul class="needs" aria-label="What you need for your certificate">
+                <li @class(['is-done' => $standing['lessons']['done'] === $standing['lessons']['total']])><i class="fa-solid fa-book-open" aria-hidden="true"></i>Lessons completed: {{ $standing['lessons']['done'] }} of {{ $standing['lessons']['total'] }}</li>
+                @if ($standing['quizzes']['total'] > 0)
+                    <li @class(['is-done' => $standing['quizzes']['done'] === $standing['quizzes']['total']])><i class="fa-solid fa-list-check" aria-hidden="true"></i>Quizzes passed: {{ $standing['quizzes']['done'] }} of {{ $standing['quizzes']['total'] }}</li>
+                @endif
+                @if ($standing['assignments']['total'] > 0)
+                    <li @class(['is-done' => $standing['assignments']['done'] === $standing['assignments']['total']])><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>Assignments passed: {{ $standing['assignments']['done'] }} of {{ $standing['assignments']['total'] }}</li>
+                @endif
+            </ul>
+        @endif
         @if ($progress['total'] > 0)
             <div class="progress">
                 <div class="progress__text">

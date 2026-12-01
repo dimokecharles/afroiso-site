@@ -4,9 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Certificate;
-use chillerlan\QRCode\Common\EccLevel;
-use chillerlan\QRCode\QRCode;
-use chillerlan\QRCode\QROptions;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -54,8 +51,7 @@ class CertificateController extends Controller
      */
     public function qr(Request $request, Certificate $certificate)
     {
-        $svg = (new QRCode(new QROptions(['outputBase64' => false, 'eccLevel' => EccLevel::M])))
-            ->render(route('verify', ['number' => $certificate->number]));
+        $svg = \App\Support\QrCode::svg(route('verify', ['number' => $certificate->number]));
 
         $headers = ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'private, max-age=300'];
         if ($request->boolean('download')) {

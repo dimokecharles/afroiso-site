@@ -43,6 +43,15 @@
             <a class="text-link" href="{{ route('courses.index') }}">See all training courses</a>
         </div>
         <aside class="portal__side">
+            @if ($certificates->where('status', 'valid')->isNotEmpty())
+                <h2>My certificates</h2>
+                @foreach ($certificates->where('status', 'valid') as $certificate)
+                    <a class="portal-invoice" href="{{ route('student.certificate', $certificate) }}">
+                        <span><strong>{{ $certificate->course_title }}</strong>{{ $certificate->number }}</span>
+                        <span><strong><i class="fa-solid fa-award" aria-hidden="true"></i></strong>{{ $certificate->issued_on->format('j M Y') }}</span>
+                    </a>
+                @endforeach
+            @endif
             <h2>Invoices and receipts</h2>
             @forelse ($orders as $order)
                 <a class="portal-invoice" href="{{ $order->payUrl() }}">

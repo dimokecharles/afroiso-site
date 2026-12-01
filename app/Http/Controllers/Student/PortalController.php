@@ -20,6 +20,19 @@ class PortalController extends Controller
             'applications' => $applications = $student->applications()->with(['course', 'intake', 'order'])->get(),
             'progress' => $applications->where('status', 'enrolled')->filter->course->mapWithKeys(fn ($application) => [$application->course_id => $student->progressFor($application->course)]),
             'orders' => $student->orders()->get(),
+            'certificates' => $student->certificates()->get(),
+        ]);
+    }
+
+    /** The student's own certificate, laid out for printing. */
+    public function certificate(Request $request, \App\Models\Certificate $certificate)
+    {
+        abort_unless($certificate->student_id === $request->user('student')->id, 403);
+        abort_unless($certificate->status === 'valid', 404);
+
+        return view('student.certificate', [
+            'certificate' => $certificate,
+            'qr' => preg_replace('/^<\?xml[^>]*\?>\s*/', '', \App\Support\QrCode::svg(route('verify', ['number' => $certificate->number]))),
         ]);
     }
 

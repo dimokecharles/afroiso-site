@@ -8,6 +8,7 @@ use App\Models\Lesson;
 use App\Models\LessonFile;
 use App\Models\LessonProgress;
 use App\Models\Student;
+use App\Support\Completion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -31,6 +32,8 @@ class CourseController extends Controller
             'quizzes' => $course->quizzes()->where('is_published', true)->get()->map(fn ($quiz) => ['quiz' => $quiz, 'standing' => $quiz->standingFor($student)]),
             // Where to carry on: the first lesson that is not completed yet.
             'continue' => $modules->flatMap->lessons->first(fn (Lesson $lesson) => ! in_array($lesson->id, $done, true)),
+            'standing' => Completion::standing($student, $course),
+            'certificate' => $student->certificates()->where('course_id', $course->id)->first(),
         ]);
     }
 
@@ -70,6 +73,10 @@ class CourseController extends Controller
         }
 
         LessonProgress::firstOrCreate(['student_id' => $student->id, 'lesson_id' => $lesson->id], ['completed_at' => now()]);
+
+        if (Completion::check($student, $course)) {
+            return redirect()->route('student.course', $course)->with('status', 'Congratulations. You have completed the course and your certificate is ready.');
+        }
 
         $ids = $course->publishedLessonIds();
         $next = $ids[array_search($lesson->id, $ids, true) + 1] ?? null;

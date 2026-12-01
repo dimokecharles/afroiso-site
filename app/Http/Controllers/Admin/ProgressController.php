@@ -24,6 +24,7 @@ class ProgressController extends Controller
 
                 return [
                     'application' => $application,
+                    'completed' => $application->completed_at,
                     'student' => $application->student,
                     'done' => $count = (clone $done)->count(),
                     'percent' => $total > 0 ? (int) round($count / $total * 100) : 0,

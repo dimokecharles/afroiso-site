@@ -68,6 +68,11 @@ class MarkingController extends Controller
             'marked_at' => now(),
         ]);
 
+        // A passed assignment can be the last thing a student needed for the certificate.
+        if ($submission->passed()) {
+            \App\Support\Completion::check($submission->student, $submission->assignment->course);
+        }
+
         try {
             Mail::to($submission->student->email)->send(new AssignmentMessage($submission, $data['action'] === 'mark' ? 'marked' : 'resubmit'));
             $note = 'The student was told by email.';
