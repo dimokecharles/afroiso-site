@@ -61,9 +61,9 @@ class ReconciliationTest extends TestCase
 
     public function test_report_is_for_the_payments_area_only(): void
     {
+        $this->get('/admin/orders/reconciliation')->assertRedirect('/admin/login');
         $this->actingAs(User::factory()->create(['role' => 'sales']))->get('/admin/orders/reconciliation')->assertStatus(403);
         $this->actingAs(User::factory()->create(['role' => 'sales']))->get('/admin/orders/reconciliation/export')->assertStatus(403);
-        $this->get('/admin/orders/reconciliation')->assertRedirect('/admin/login');
     }
 
     public function test_paid_publication_orders_are_tracked_until_sent(): void
