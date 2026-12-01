@@ -18,13 +18,14 @@ class Order extends Model
 
     protected $fillable = [
         'type', 'course_id', 'publication_id', 'description', 'customer_name', 'customer_email', 'customer_phone',
-        'organisation', 'amount', 'currency', 'status', 'gateway', 'gateway_reference', 'paid_at', 'refunded_at', 'notes', 'contact_id', 'project_id', 'intake_id',
+        'organisation', 'amount', 'currency', 'status', 'gateway', 'gateway_reference', 'paid_at', 'refunded_at', 'fulfilled_at', 'notes', 'contact_id', 'project_id', 'intake_id',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'paid_at' => 'datetime',
         'refunded_at' => 'datetime',
+        'fulfilled_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -85,6 +86,17 @@ class Order extends Model
     public function markRefunded(): void
     {
         $this->update(['status' => 'refunded', 'refunded_at' => now()]);
+    }
+
+    /** A paid book or magazine order that has not been sent to the customer yet. */
+    public function needsSending(): bool
+    {
+        return $this->type === 'publication' && $this->isPaid() && $this->fulfilled_at === null;
+    }
+
+    public function scopeToSend(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->where('type', 'publication')->where('status', 'paid')->whereNull('fulfilled_at');
     }
 
     public function amountLabel(): string

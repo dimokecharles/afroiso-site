@@ -64,6 +64,7 @@ class DashboardController extends Controller
             'paidCountThisMonth' => $paidThisMonth->count(),
             'pendingCount' => $pending->count(),
             'pendingValue' => (float) $pending->sum('amount'),
+            'toSendCount' => Order::toSend()->count(),
             'newEnquiries' => Enquiry::where('status', 'new')->count(),
             'awaitingReply' => Enquiry::where('awaiting_reply', true)->count(),
             'openLeads' => Enquiry::whereNotIn('status', ['converted', 'closed'])->count(),

@@ -17,9 +17,12 @@ class OrderController extends Controller
         $type = array_key_exists((string) $request->query('type'), Order::TYPES) ? $request->query('type') : null;
         $status = array_key_exists((string) $request->query('status'), Order::STATUSES) ? $request->query('status') : null;
 
+        $toSend = $request->boolean('to_send');
+
         $orders = Order::query()
             ->when($type, fn ($query) => $query->where('type', $type))
             ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($toSend, fn ($query) => $query->toSend())
             ->latest()
             ->paginate(30)
             ->withQueryString();
@@ -30,6 +33,8 @@ class OrderController extends Controller
             'status' => $status,
             'paidTotal' => Order::where('status', 'paid')->sum('amount'),
             'pendingCount' => Order::where('status', 'pending')->count(),
+            'toSend' => $toSend,
+            'toSendCount' => Order::toSend()->count(),
         ]);
     }
 
@@ -82,7 +87,7 @@ class OrderController extends Controller
     /** Record a payment received outside the website, cancel an order, or record a refund. */
     public function update(Request $request, Order $order)
     {
-        $action = $request->validate(['action' => ['required', 'in:mark-paid,cancel,refund']])['action'];
+        $action = $request->validate(['action' => ['required', 'in:mark-paid,cancel,refund,mark-sent,mark-unsent']])['action'];
 
         if ($action === 'mark-paid' && $order->canBePaid()) {
             $order->markPaid('manual', $request->user()->email);
@@ -94,6 +99,18 @@ class OrderController extends Controller
             $order->update(['status' => 'cancelled']);
 
             return back()->with('status', 'Order cancelled.');
+        }
+
+        if ($action === 'mark-sent' && $order->needsSending()) {
+            $order->update(['fulfilled_at' => now()]);
+
+            return back()->with('status', 'Marked as sent to the customer.');
+        }
+
+        if ($action === 'mark-unsent' && $order->type === 'publication' && $order->fulfilled_at) {
+            $order->update(['fulfilled_at' => null]);
+
+            return back()->with('status', 'Marked as not sent yet.');
         }
 
         if ($action === 'refund' && $order->isPaid()) {

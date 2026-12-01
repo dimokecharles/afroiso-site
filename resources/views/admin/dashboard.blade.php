@@ -44,6 +44,13 @@
         <strong>{{ $pendingCount }}</strong>
         <span class="kpi__note">Worth {{ $money($pendingValue) }}</span>
     </a>
+    @if ($toSendCount > 0)
+    <a class="kpi" href="{{ route('admin.orders.index', ['to_send' => 1]) }}">
+        <span class="kpi__label"><i class="fa-solid fa-box-open" aria-hidden="true"></i>Publications to send</span>
+        <strong>{{ $toSendCount }}</strong>
+        <span class="kpi__note">Paid {{ $toSendCount === 1 ? 'order' : 'orders' }} not sent to the customer yet</span>
+    </a>
+    @endif
     @endif
     @if ($can('enquiries'))
     <a class="kpi" href="{{ route('admin.enquiries.index', ['status' => 'new']) }}">

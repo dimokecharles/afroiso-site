@@ -72,6 +72,8 @@ Route::prefix('admin')->group(function () {
             Route::resource('projects', Admin\ProjectController::class)->except('destroy');
         });
         Route::middleware('area:payments')->group(function () {
+            Route::get('orders/reconciliation', [Admin\ReconciliationController::class, 'index'])->name('orders.reconciliation');
+            Route::get('orders/reconciliation/export', [Admin\ReconciliationController::class, 'export'])->name('orders.export');
             Route::resource('orders', Admin\OrderController::class)->only(['index', 'create', 'store', 'show', 'update']);
             Route::post('orders/{order}/send', [Admin\OrderController::class, 'send'])->name('orders.send');
         });
