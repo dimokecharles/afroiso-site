@@ -24,6 +24,17 @@ class PortalController extends Controller
         ]);
     }
 
+    /** Announcements for the student. Opening the page marks them as read. */
+    public function announcements(Request $request)
+    {
+        $student = $request->user('student');
+        $since = $student->announcements_read_at;
+        $announcements = \App\Models\Announcement::forStudent($student)->with('course')->latest()->limit(50)->get();
+        $student->forceFill(['announcements_read_at' => now()])->saveQuietly();
+
+        return view('student.announcements', ['announcements' => $announcements, 'since' => $since]);
+    }
+
     /** The student's own certificate, laid out for printing. */
     public function certificate(Request $request, \App\Models\Certificate $certificate)
     {
@@ -72,7 +83,7 @@ class PortalController extends Controller
             'job_title' => ['nullable', 'string', 'max:160'],
         ]);
 
-        $request->user('student')->update($data);
+        $request->user('student')->update($data + ['notify_email' => $request->boolean('notify_email')]);
 
         return back()->with('status', 'Your details were saved.');
     }

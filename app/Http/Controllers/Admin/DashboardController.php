@@ -47,7 +47,7 @@ class DashboardController extends Controller
         $statusCounts = Order::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
         // Conversion: of the people who sent an enquiry, how many went on to pay for something.
-        $enquirers = Enquiry::whereNotNull('contact_id')->distinct()->pluck('contact_id');
+        $enquirers = Enquiry::whereNull('student_id')->whereNotNull('contact_id')->distinct()->pluck('contact_id');
         $converted = $enquirers->isEmpty() ? 0 : Order::where('status', 'paid')->whereIn('contact_id', $enquirers)->distinct()->count('contact_id');
 
         $since = $now->copy()->subDays(13)->startOfDay();
@@ -71,9 +71,9 @@ class DashboardController extends Controller
             'applicationsToReview' => \App\Models\Application::where('status', 'submitted')->count(),
             'toMarkCount' => \App\Models\Submission::where('status', 'submitted')->count(),
             'toSendCount' => Order::toSend()->count(),
-            'newEnquiries' => Enquiry::where('status', 'new')->count(),
+            'newEnquiries' => Enquiry::whereNull('student_id')->where('status', 'new')->count(),
             'awaitingReply' => Enquiry::where('awaiting_reply', true)->count(),
-            'openLeads' => Enquiry::whereNotIn('status', ['converted', 'closed'])->count(),
+            'openLeads' => Enquiry::whereNull('student_id')->whereNotIn('status', ['converted', 'closed'])->count(),
             'contactCount' => Contact::count(),
             'enquirerCount' => $enquirers->count(),
             'convertedCount' => $converted,

@@ -12,7 +12,7 @@ class Enquiry extends Model
     /** Where a lead stands. An enquiry starts as "new" and ends as "converted" or "closed". */
     public const STATUSES = ['new' => 'New', 'contacted' => 'Contacted', 'qualified' => 'Qualified', 'converted' => 'Converted', 'closed' => 'Closed'];
 
-    protected $fillable = ['name', 'organisation', 'email', 'phone', 'interest', 'subject', 'message', 'is_read', 'status', 'assigned_to', 'follow_up_on', 'contact_id', 'awaiting_reply', 'last_message_at'];
+    protected $fillable = ['name', 'organisation', 'email', 'phone', 'interest', 'subject', 'message', 'is_read', 'status', 'assigned_to', 'follow_up_on', 'contact_id', 'awaiting_reply', 'last_message_at', 'student_id', 'course_id'];
 
     protected $casts = ['is_read' => 'boolean', 'follow_up_on' => 'date', 'awaiting_reply' => 'boolean', 'last_message_at' => 'datetime'];
 
@@ -25,6 +25,16 @@ class Enquiry extends Model
             $enquiry->last_message_at ??= now();
             $enquiry->contact_id ??= Contact::sync($enquiry->name, $enquiry->email, $enquiry->phone, $enquiry->organisation, 'enquiry')?->id;
         });
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
     }
 
     public function contact(): BelongsTo

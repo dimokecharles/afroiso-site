@@ -39,7 +39,7 @@ Route::prefix('student')->name('student.')->group(function () {
     Route::post('/forgot-password', [Student\PasswordResetController::class, 'email'])->name('password.email')->middleware('throttle:5,1,student-forgot');
     Route::get('/reset-password/{token}', [Student\PasswordResetController::class, 'edit'])->name('password.reset');
     Route::post('/reset-password', [Student\PasswordResetController::class, 'update'])->name('password.store')->middleware('throttle:10,1,student-reset');
-    Route::middleware('auth:student')->group(function () {
+    Route::middleware(['auth:student', 'student.active'])->group(function () {
         Route::post('/logout', [Student\AuthController::class, 'logout'])->name('logout');
         Route::get('/', [Student\PortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/courses/{course}', [Student\CourseController::class, 'show'])->name('course');
@@ -53,6 +53,11 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::post('/quizzes/{quiz}', [Student\QuizController::class, 'submit'])->name('quiz.submit')->middleware('throttle:20,1,quiz');
         Route::get('/quiz-results/{attempt}', [Student\QuizController::class, 'result'])->name('quiz.result');
         Route::get('/certificates/{certificate}', [Student\PortalController::class, 'certificate'])->name('certificate');
+        Route::get('/messages', [Student\MessageController::class, 'index'])->name('messages');
+        Route::post('/messages', [Student\MessageController::class, 'store'])->name('messages.store')->middleware('throttle:10,1,student-message');
+        Route::get('/messages/{conversation}', [Student\MessageController::class, 'show'])->name('messages.show');
+        Route::post('/messages/{conversation}', [Student\MessageController::class, 'reply'])->name('messages.reply')->middleware('throttle:20,1,student-reply');
+        Route::get('/announcements', [Student\PortalController::class, 'announcements'])->name('announcements');
         Route::get('/profile', [Student\PortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [Student\PortalController::class, 'updateProfile'])->name('profile.update');
         Route::put('/password', [Student\PortalController::class, 'updatePassword'])->name('password.update');
@@ -124,6 +129,12 @@ Route::prefix('admin')->group(function () {
             Route::post('enquiries/{enquiry}/done', [Admin\MessageController::class, 'done'])->name('enquiries.done');
         });
         Route::middleware('area:marking')->group(function () {
+            Route::get('student-messages', [Admin\StudentMessageController::class, 'index'])->name('student-messages.index');
+            Route::get('student-messages/{conversation}', [Admin\StudentMessageController::class, 'show'])->name('student-messages.show');
+            Route::post('student-messages/{conversation}', [Admin\StudentMessageController::class, 'reply'])->name('student-messages.reply');
+            Route::get('announcements', [Admin\AnnouncementController::class, 'index'])->name('announcements.index');
+            Route::post('announcements', [Admin\AnnouncementController::class, 'store'])->name('announcements.store');
+            Route::delete('announcements/{announcement}', [Admin\AnnouncementController::class, 'destroy'])->name('announcements.destroy');
             Route::get('marking', [Admin\MarkingController::class, 'index'])->name('marking.index');
             Route::get('marking/{submission}', [Admin\MarkingController::class, 'show'])->name('marking.show');
             Route::put('marking/{submission}', [Admin\MarkingController::class, 'update'])->name('marking.update');
@@ -138,6 +149,7 @@ Route::prefix('admin')->group(function () {
         });
         Route::middleware('area:enrolments')->group(function () {
             Route::get('enrolments', [Admin\EnrolmentController::class, 'index'])->name('enrolments.index');
+            Route::get('learning', [Admin\LearningController::class, 'index'])->name('learning.index');
             Route::get('courses/{course}/progress', [Admin\ProgressController::class, 'index'])->name('progress.index');
             Route::get('quizzes/{quiz}/results', [Admin\QuizController::class, 'results'])->name('quizzes.results');
         });

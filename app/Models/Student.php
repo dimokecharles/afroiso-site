@@ -14,16 +14,16 @@ class Student extends Authenticatable
 {
     protected $fillable = [
         'name', 'email', 'password', 'date_of_birth', 'nationality', 'phone', 'whatsapp',
-        'address', 'country', 'employer', 'job_title', 'contact_id',
+        'address', 'country', 'employer', 'job_title', 'contact_id', 'notify_email',
     ];
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $attributes = ['is_active' => false];
+    protected $attributes = ['is_active' => false, 'notify_email' => true];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'date_of_birth' => 'date', 'is_active' => 'boolean', 'activated_at' => 'datetime'];
+        return ['password' => 'hashed', 'date_of_birth' => 'date', 'is_active' => 'boolean', 'activated_at' => 'datetime', 'last_seen_at' => 'datetime', 'last_reminded_at' => 'datetime', 'announcements_read_at' => 'datetime', 'notify_email' => 'boolean'];
     }
 
     public function applications(): HasMany
@@ -46,6 +46,23 @@ class Student extends Authenticatable
     public function isEnrolledOn(Course $course): bool
     {
         return $this->is_active && $this->applications()->where('course_id', $course->id)->where('status', 'enrolled')->exists();
+    }
+
+    /** The courses the student is enrolled on (paid), as course ids. */
+    public function enrolledCourseIds(): array
+    {
+        return $this->applications()->where('status', 'enrolled')->pluck('course_id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    /** Conversations the student started with their facilitator or the office. */
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Enquiry::class)->orderByDesc('last_message_at');
+    }
+
+    public function unreadAnnouncements(): int
+    {
+        return Announcement::forStudent($this)->when($this->announcements_read_at, fn ($query) => $query->where('created_at', '>', $this->announcements_read_at))->count();
     }
 
     public function certificates(): HasMany

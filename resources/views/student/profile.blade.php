@@ -55,6 +55,10 @@
                     <label for="address">Postal address</label>
                     <textarea id="address" name="address" rows="3" required>{{ old('address', $student->address) }}</textarea>
                 </div>
+                <label class="agree">
+                    <input type="checkbox" name="notify_email" value="1" @checked(old('notify_email', $student->notify_email))>
+                    <span>Email me announcements and reminders. Emails about payments, marks and certificates are always sent.</span>
+                </label>
                 <button class="btn btn--primary btn--cut" type="submit">Save my details</button>
             </form>
 

@@ -945,3 +945,24 @@ dd { margin: 4px 0 0; color: var(--muted); }
 .needs li.is-done { border-color: #BFDCC8; background: #E8F3EC; color: #17532D; }
 .needs li.is-done i { color: #1E6B3A; }
 .result + .progress { margin-top: 26px; }
+
+/* Student portal: messages and announcements */
+.portal-nav__count { background: var(--orange); color: #1B2333; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.portal-thread { width: 100%; display: flex; gap: 14px; justify-content: space-between; padding: 16px 20px; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--navy); text-decoration: none; color: var(--muted); }
+.portal-thread:hover { background: var(--tint); }
+.portal-thread span { display: grid; gap: 2px; min-width: 0; }
+.portal-thread span:last-child { text-align: right; flex: none; font-size: 15px; }
+.portal-thread strong { color: var(--navy); overflow-wrap: anywhere; }
+.portal__side .form { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.portal__side .form .field { width: 100%; }
+.chat { display: flex; flex-direction: column; gap: 14px; }
+.chat__msg { max-width: min(640px, 88%); padding: 14px 18px; border: 1px solid var(--line); display: grid; gap: 6px; overflow-wrap: anywhere; }
+.chat__msg--mine { align-self: flex-end; background: var(--tint); border-right: 5px solid var(--navy); }
+.chat__msg--staff { align-self: flex-start; background: #FFF8F1; border-left: 5px solid var(--orange); }
+.chat__meta { font-size: 14px; font-weight: 700; color: var(--navy); }
+.chat__form { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; padding-top: 22px; border-top: 1px solid var(--line); }
+.chat__form .field { width: 100%; }
+.notice-card { background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--navy); padding: 20px 24px; display: grid; gap: 8px; }
+.notice-card.is-new { border-left-color: var(--orange); }
+.notice-card h2 { font-size: 22px; }
+.notice-card__meta { color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

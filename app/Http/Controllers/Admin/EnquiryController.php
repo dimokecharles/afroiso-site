@@ -13,7 +13,9 @@ class EnquiryController extends Controller
     {
         $status = array_key_exists((string) $request->query('status'), Enquiry::STATUSES) ? $request->query('status') : null;
 
+        // Conversations students start in the portal are not sales leads; they are handled in the message box.
         $enquiries = Enquiry::with('owner')
+            ->whereNull('student_id')
             ->when($status, fn ($query) => $query->where('status', $status))
             ->latest()
             ->paginate(30)
@@ -22,7 +24,7 @@ class EnquiryController extends Controller
         return view('admin.enquiries.index', [
             'enquiries' => $enquiries,
             'status' => $status,
-            'counts' => Enquiry::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'counts' => Enquiry::whereNull('student_id')->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
     }
 

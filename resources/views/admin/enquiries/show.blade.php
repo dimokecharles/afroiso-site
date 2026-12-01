@@ -47,7 +47,7 @@
             </div>
             <div class="thread">
                 <div class="bubble bubble--in">
-                    <div class="bubble__meta">{{ $enquiry->name }}, {{ $enquiry->created_at->format('j M Y, H:i') }}, website form</div>
+                    <div class="bubble__meta">{{ $enquiry->name }}, {{ $enquiry->created_at->format('j M Y, H:i') }}, {{ $enquiry->student_id ? 'student portal' . ($enquiry->course ? ' (' . $enquiry->course->title . ')' : '') : 'website form' }}</div>
                     <p>{{ $enquiry->message }}</p>
                 </div>
                 @foreach ($enquiry->messages as $message)
@@ -63,7 +63,7 @@
                                     <span class="tag tag--bad">Email failed</span>
                                 @endif
                             @else
-                                {{ $enquiry->name }}, {{ $message->created_at->format('j M Y, H:i') }}, recorded by {{ $message->user?->name ?? 'staff' }}
+                                {{ $enquiry->name }}, {{ $message->created_at->format('j M Y, H:i') }}, {{ $message->user ? 'recorded by ' . $message->user->name : 'student portal' }}
                             @endif
                         </div>
                         <p>{{ $message->body }}</p>
