@@ -33,6 +33,10 @@ Route::post('/register/{application:token}/documents', [RegistrationController::
 Route::prefix('student')->name('student.')->group(function () {
     Route::get('/login', [Student\AuthController::class, 'show'])->name('login');
     Route::post('/login', [Student\AuthController::class, 'login'])->name('login.attempt')->middleware('throttle:10,1');
+    Route::get('/forgot-password', [Student\PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [Student\PasswordResetController::class, 'email'])->name('password.email')->middleware('throttle:5,1');
+    Route::get('/reset-password/{token}', [Student\PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [Student\PasswordResetController::class, 'update'])->name('password.store')->middleware('throttle:10,1');
     Route::middleware('auth:student')->group(function () {
         Route::post('/logout', [Student\AuthController::class, 'logout'])->name('logout');
         Route::get('/', [Student\PortalController::class, 'dashboard'])->name('dashboard');

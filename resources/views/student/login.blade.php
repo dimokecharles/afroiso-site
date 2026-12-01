@@ -13,6 +13,9 @@
 <section class="section">
     <div class="container narrow">
         <div class="portal-login">
+            @if (session('status'))
+                <div class="form-ok" role="status">{{ session('status') }}</div>
+            @endif
             @if ($errors->any())
                 <div class="form-error" role="alert">{{ $errors->first() }}</div>
             @endif
@@ -29,7 +32,7 @@
                 <label class="agree"><input type="checkbox" name="remember" value="1"><span>Keep me logged in on this device</span></label>
                 <button class="btn btn--accent btn--cut" type="submit">Log in<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
             </form>
-            <p class="checkout-alt">Forgotten your password? <a href="{{ route('contact', ['subject' => 'Student portal password']) }}">Ask our office to reset it</a>.</p>
+            <p class="checkout-alt">Forgotten your password? <a href="{{ route('student.password.request') }}">Choose a new one</a>.</p>
             <p class="checkout-alt">Not a student yet? <a href="{{ route('register.create') }}">Register for a course</a>.</p>
         </div>
     </div>

@@ -110,6 +110,14 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+
+        // Student portal password resets: a link lasts 60 minutes, and one can be asked for each minute.
+        'students' => [
+            'provider' => 'students',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
     ],
 
     /*
