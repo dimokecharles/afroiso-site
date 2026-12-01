@@ -20,6 +20,7 @@
             ['Message box', 'admin.messages.index', 'admin.messages.*', 'fa-envelope-open-text', 'enquiries'],
             ['Enquiries and leads', 'admin.enquiries.index', 'admin.enquiries.*', 'fa-inbox', 'enquiries'],
             ['Student applications', 'admin.applications.index', 'admin.applications.*', 'fa-file-signature', 'applications'],
+            ['Marking', 'admin.marking.index', 'admin.marking.*', 'fa-marker', 'marking'],
             ['Enrolments', 'admin.enrolments.index', 'admin.enrolments.*', 'fa-user-graduate', 'enrolments'],
             ['Payments', 'admin.orders.index', 'admin.orders.*', 'fa-credit-card', 'payments'],
             ['Consulting projects', 'admin.projects.index', 'admin.projects.*', 'fa-diagram-project', 'consulting'],

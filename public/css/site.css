@@ -923,3 +923,17 @@ dd { margin: 4px 0 0; color: var(--muted); }
 .answer--wrong .answer__question i, .answer--wrong .answer__question em { color: #8A1B1B; }
 .answer__why { color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
 @media (max-width: 600px) { .result { flex-direction: column; gap: 12px; padding: 22px 20px; } }
+
+/* Student portal: assignments */
+.handin { border: 1px solid var(--line); border-left: 6px solid var(--navy); background: #fff; padding: 18px 22px; display: grid; gap: 10px; }
+.handin--marked { border-left-color: #1E6B3A; }
+.handin--back { border-left-color: var(--orange); background: #FFF8F1; }
+.handin__head { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; }
+.handin__head strong { color: var(--navy); font-size: 18px; }
+.handin__head span { color: var(--muted); font-size: 15px; }
+.handin i { color: var(--orange-text); margin-right: 8px; }
+.handin a { color: var(--navy); font-weight: 600; overflow-wrap: anywhere; }
+.handin__mark strong { font-size: 20px; color: var(--navy); }
+.handin__feedback { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+.handin__form { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; margin-top: 8px; }
+.handin__form .field { width: 100%; }

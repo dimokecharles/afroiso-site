@@ -23,7 +23,8 @@ class StaffController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request);
-        User::create($data);
+        $person = User::create($data);
+        $this->syncCourses($request, $person);
 
         return redirect()->route('admin.staff.index')->with('status', 'Login created for ' . $data['name'] . '. Give them their email address and the password you set.');
     }
@@ -50,8 +51,16 @@ class StaffController extends Controller
             unset($data['password']);
         }
         $staff->update($data);
+        $this->syncCourses($request, $staff);
 
         return redirect()->route('admin.staff.index')->with('status', 'Saved.');
+    }
+
+    /** Link a facilitator to the courses they mark. Other roles have no course links. */
+    private function syncCourses(Request $request, User $person): void
+    {
+        $ids = $person->role === 'facilitator' ? \App\Models\Course::whereIn('id', (array) $request->input('courses', []))->pluck('id')->all() : [];
+        $person->facilitatedCourses()->sync($ids);
     }
 
     private function validated(Request $request, ?User $person = null): array

@@ -16,7 +16,11 @@ class DashboardController extends Controller
     public function __invoke(\Illuminate\Http\Request $request)
     {
         if (! $request->user()->canAccess('dashboard')) {
-            return $request->user()->canAccess('content') ? redirect()->route('admin.courses.index') : redirect()->route('admin.account');
+            return match (true) {
+                $request->user()->canAccess('content') => redirect()->route('admin.courses.index'),
+                $request->user()->canAccess('marking') => redirect()->route('admin.marking.index'),
+                default => redirect()->route('admin.account'),
+            };
         }
 
         $now = now();
@@ -65,6 +69,7 @@ class DashboardController extends Controller
             'pendingCount' => $pending->count(),
             'pendingValue' => (float) $pending->sum('amount'),
             'applicationsToReview' => \App\Models\Application::where('status', 'submitted')->count(),
+            'toMarkCount' => \App\Models\Submission::where('status', 'submitted')->count(),
             'toSendCount' => Order::toSend()->count(),
             'newEnquiries' => Enquiry::where('status', 'new')->count(),
             'awaitingReply' => Enquiry::where('awaiting_reply', true)->count(),

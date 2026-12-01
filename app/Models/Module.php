@@ -18,6 +18,11 @@ class Module extends Model
         return $this->belongsTo(Course::class);
     }
 
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class)->orderBy('id');
+    }
+
     public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class)->orderBy('id');

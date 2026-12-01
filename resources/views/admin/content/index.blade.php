@@ -57,12 +57,16 @@
                 </tbody>
             </table>
         </div>
+        @foreach ($module->assignments as $assignment)
+            <p class="quiz-row"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><a href="{{ route('admin.assignments.edit', $assignment) }}">Assignment: {{ $assignment->title }}</a> <span @class(['tag', 'tag--ok' => $assignment->is_published, 'tag--off' => ! $assignment->is_published])>{{ $assignment->is_published ? 'Shown' : 'Hidden' }}</span></p>
+        @endforeach
         @foreach ($module->quizzes as $quiz)
             <p class="quiz-row"><i class="fa-solid fa-list-check" aria-hidden="true"></i><a href="{{ route('admin.quizzes.edit', $quiz) }}">Quiz: {{ $quiz->title }}</a> <span @class(['tag', 'tag--ok' => $quiz->is_published, 'tag--off' => ! $quiz->is_published])>{{ $quiz->is_published ? 'Shown' : 'Hidden' }}</span></p>
         @endforeach
         <div class="form__actions" style="margin-top: 16px">
             <a class="btn" href="{{ route('admin.lessons.create', $module) }}">Add a lesson</a>
             <a class="btn btn--plain" href="{{ route('admin.quizzes.create', [$course, 'module' => $module->id]) }}">Add a quiz</a>
+            <a class="btn btn--plain" href="{{ route('admin.assignments.create', [$course, 'module' => $module->id]) }}">Add an assignment</a>
             <form method="post" action="{{ route('admin.modules.destroy', $module) }}" onsubmit="return confirm('Delete this module with all its lessons and files? This cannot be undone.')">
                 @csrf @method('delete')
                 <button class="btn btn--plain" type="submit">Delete module</button>
@@ -80,6 +84,14 @@
         <p class="quiz-row"><i class="fa-solid fa-list-check" aria-hidden="true"></i><a href="{{ route('admin.quizzes.edit', $quiz) }}">{{ $quiz->title }}</a> ({{ $quiz->questions_count }} {{ $quiz->questions_count === 1 ? 'question' : 'questions' }}) <span @class(['tag', 'tag--ok' => $quiz->is_published, 'tag--off' => ! $quiz->is_published])>{{ $quiz->is_published ? 'Shown' : 'Hidden' }}</span></p>
     @endforeach
     <div class="form__actions"><a class="btn btn--plain" href="{{ route('admin.quizzes.create', $course) }}">Add a final quiz</a></div>
+</div>
+<div class="panel">
+    <h2>Final assignment</h2>
+    <p class="muted">An assignment at the end of the course, after all the modules. Work handed in is marked under Marking.</p>
+    @foreach ($finalAssignments as $assignment)
+        <p class="quiz-row"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><a href="{{ route('admin.assignments.edit', $assignment) }}">{{ $assignment->title }}</a> <span @class(['tag', 'tag--ok' => $assignment->is_published, 'tag--off' => ! $assignment->is_published])>{{ $assignment->is_published ? 'Shown' : 'Hidden' }}</span></p>
+    @endforeach
+    <div class="form__actions"><a class="btn btn--plain" href="{{ route('admin.assignments.create', $course) }}">Add a final assignment</a></div>
 </div>
 <div class="panel">
     <h2>Add a module</h2>

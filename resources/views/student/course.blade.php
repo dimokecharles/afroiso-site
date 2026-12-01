@@ -58,6 +58,9 @@
                     @empty
                         <li class="outline__empty">Lessons for this module will be added soon.</li>
                     @endforelse
+                    @foreach ($assignments->where('assignment.module_id', $module->id) as $item)
+                        @include('student._assignment-row', ['item' => $item])
+                    @endforeach
                     @foreach ($quizzes->where('quiz.module_id', $module->id) as $item)
                         @include('student._quiz-row', ['item' => $item])
                     @endforeach
@@ -66,13 +69,16 @@
         @empty
             <p>The lessons for this course have not been published yet. Our office will email you when they are ready.</p>
         @endforelse
-        @if ($quizzes->where('quiz.module_id', null)->isNotEmpty())
+        @if ($quizzes->where('quiz.module_id', null)->isNotEmpty() || $assignments->where('assignment.module_id', null)->isNotEmpty())
             <section class="outline outline--final">
                 <header class="outline__head">
                     <span class="outline__number"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i></span>
-                    <div><h2>Final quiz</h2><p>Take this when you have worked through the lessons.</p></div>
+                    <div><h2>Final assessment</h2><p>Do this when you have worked through the lessons.</p></div>
                 </header>
                 <ol class="outline__lessons">
+                    @foreach ($assignments->where('assignment.module_id', null) as $item)
+                        @include('student._assignment-row', ['item' => $item])
+                    @endforeach
                     @foreach ($quizzes->where('quiz.module_id', null) as $item)
                         @include('student._quiz-row', ['item' => $item])
                     @endforeach

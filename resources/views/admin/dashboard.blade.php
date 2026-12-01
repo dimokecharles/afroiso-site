@@ -52,6 +52,13 @@
     </a>
     @endif
     @endif
+    @if ($can('marking') && $toMarkCount > 0)
+    <a class="kpi" href="{{ route('admin.marking.index', ['status' => 'submitted']) }}">
+        <span class="kpi__label"><i class="fa-solid fa-marker" aria-hidden="true"></i>Assignments to mark</span>
+        <strong>{{ $toMarkCount }}</strong>
+        <span class="kpi__note">Handed in and waiting for a mark</span>
+    </a>
+    @endif
     @if ($can('applications') && $applicationsToReview > 0)
     <a class="kpi" href="{{ route('admin.applications.index', ['status' => 'submitted']) }}">
         <span class="kpi__label"><i class="fa-solid fa-file-signature" aria-hidden="true"></i>Applications to review</span>

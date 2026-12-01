@@ -30,6 +30,16 @@ class Course extends Model
         return $this->hasMany(Module::class)->orderBy('position')->orderBy('id');
     }
 
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class)->orderBy('id');
+    }
+
+    public function facilitators(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'course_facilitator');
+    }
+
     public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class)->orderBy('id');

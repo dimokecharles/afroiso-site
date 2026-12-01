@@ -46,6 +46,9 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::get('/lessons/{lesson}', [Student\CourseController::class, 'lesson'])->name('lesson');
         Route::post('/lessons/{lesson}/complete', [Student\CourseController::class, 'complete'])->name('lesson.complete');
         Route::get('/files/{file}', [Student\CourseController::class, 'file'])->name('file');
+        Route::get('/assignments/{assignment}', [Student\AssignmentController::class, 'show'])->name('assignment');
+        Route::post('/assignments/{assignment}', [Student\AssignmentController::class, 'submit'])->name('assignment.submit')->middleware('throttle:10,1,assignment');
+        Route::get('/submissions/{submission}/file', [Student\AssignmentController::class, 'file'])->name('submission.file');
         Route::get('/quizzes/{quiz}', [Student\QuizController::class, 'show'])->name('quiz');
         Route::post('/quizzes/{quiz}', [Student\QuizController::class, 'submit'])->name('quiz.submit')->middleware('throttle:20,1,quiz');
         Route::get('/quiz-results/{attempt}', [Student\QuizController::class, 'result'])->name('quiz.result');
@@ -87,6 +90,11 @@ Route::prefix('admin')->group(function () {
             Route::delete('lessons/{lesson}', [Admin\ContentController::class, 'destroyLesson'])->name('lessons.destroy');
             Route::get('lesson-files/{file}', [Admin\ContentController::class, 'file'])->name('lesson-files.show');
             Route::delete('lesson-files/{file}', [Admin\ContentController::class, 'destroyFile'])->name('lesson-files.destroy');
+            Route::get('courses/{course}/assignments/create', [Admin\AssignmentController::class, 'create'])->name('assignments.create');
+            Route::post('courses/{course}/assignments', [Admin\AssignmentController::class, 'store'])->name('assignments.store');
+            Route::get('assignments/{assignment}/edit', [Admin\AssignmentController::class, 'edit'])->name('assignments.edit');
+            Route::put('assignments/{assignment}', [Admin\AssignmentController::class, 'update'])->name('assignments.update');
+            Route::delete('assignments/{assignment}', [Admin\AssignmentController::class, 'destroy'])->name('assignments.destroy');
             Route::get('courses/{course}/quizzes/create', [Admin\QuizController::class, 'create'])->name('quizzes.create');
             Route::post('courses/{course}/quizzes', [Admin\QuizController::class, 'store'])->name('quizzes.store');
             Route::get('quizzes/{quiz}/edit', [Admin\QuizController::class, 'edit'])->name('quizzes.edit');
@@ -113,6 +121,12 @@ Route::prefix('admin')->group(function () {
             Route::post('enquiries/{enquiry}/reply', [Admin\MessageController::class, 'reply'])->name('enquiries.reply');
             Route::post('enquiries/{enquiry}/received', [Admin\MessageController::class, 'received'])->name('enquiries.received');
             Route::post('enquiries/{enquiry}/done', [Admin\MessageController::class, 'done'])->name('enquiries.done');
+        });
+        Route::middleware('area:marking')->group(function () {
+            Route::get('marking', [Admin\MarkingController::class, 'index'])->name('marking.index');
+            Route::get('marking/{submission}', [Admin\MarkingController::class, 'show'])->name('marking.show');
+            Route::put('marking/{submission}', [Admin\MarkingController::class, 'update'])->name('marking.update');
+            Route::get('marking/{submission}/file', [Admin\MarkingController::class, 'file'])->name('marking.file');
         });
         Route::middleware('area:applications')->group(function () {
             Route::resource('applications', Admin\ApplicationController::class)->only(['index', 'show', 'update']);

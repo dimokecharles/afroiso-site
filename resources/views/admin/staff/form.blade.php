@@ -35,6 +35,14 @@
                 <small>At least 10 characters. The person can change it themselves under "My password".</small>
             </div>
         </div>
+        @php $linked = old('courses', $person->exists ? $person->facilitatedCourseIds() : []); @endphp
+        <fieldset class="answers">
+            <legend>Courses this person marks</legend>
+            <p class="muted">Only used for the Facilitator role. A facilitator sees and marks the assignments of the courses ticked here, and nothing else in the panel.</p>
+            @foreach (\App\Models\Course::orderBy('sort_order')->orderBy('title')->get() as $course)
+                <label class="check"><input type="checkbox" name="courses[]" value="{{ $course->id }}" @checked(in_array($course->id, array_map('intval', (array) $linked), true))> {{ $course->title }}</label>
+            @endforeach
+        </fieldset>
         <label class="check">
             <input type="hidden" name="is_active" value="0">
             <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $person->is_active))>

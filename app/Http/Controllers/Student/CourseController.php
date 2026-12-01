@@ -27,6 +27,7 @@ class CourseController extends Controller
             'modules' => $modules,
             'done' => $done,
             'progress' => $student->progressFor($course),
+            'assignments' => $course->assignments()->where('is_published', true)->get()->map(fn ($assignment) => ['assignment' => $assignment, 'latest' => $assignment->latestFor($student)]),
             'quizzes' => $course->quizzes()->where('is_published', true)->get()->map(fn ($quiz) => ['quiz' => $quiz, 'standing' => $quiz->standingFor($student)]),
             // Where to carry on: the first lesson that is not completed yet.
             'continue' => $modules->flatMap->lessons->first(fn (Lesson $lesson) => ! in_array($lesson->id, $done, true)),
