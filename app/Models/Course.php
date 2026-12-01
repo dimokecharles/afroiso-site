@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 class Course extends Model
 {
@@ -21,6 +23,26 @@ class Course extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true)->orderBy('sort_order')->orderBy('title');
+    }
+
+    public function intakes(): HasMany
+    {
+        return $this->hasMany(Intake::class)->orderBy('starts_on');
+    }
+
+    /** Intakes people can still enrol on. */
+    public function upcomingIntakes(): HasMany
+    {
+        return $this->hasMany(Intake::class)->upcoming();
+    }
+
+    /** Keep the course's start date equal to its next open intake. Courses without intakes keep the date typed on the course. */
+    public function syncStartDate(): void
+    {
+        if ($this->intakes()->exists()) {
+            $next = $this->upcomingIntakes()->first();
+            $this->forceFill(['start_date' => $next?->starts_on])->saveQuietly();
+        }
     }
 
     public function getRouteKeyName(): string

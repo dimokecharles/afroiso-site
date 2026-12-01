@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\OrderMessage;
 use App\Models\Course;
+use App\Models\Intake;
 use App\Models\Order;
 use App\Models\Publication;
 use Illuminate\Http\Request;
@@ -29,6 +30,8 @@ class CheckoutController extends Controller
             'eyebrow' => 'Enrolment',
             'itemTitle' => $course->title,
             'itemLines' => ['Delivery' => $course->delivery, 'Start date' => $course->startLabel(), 'Fee' => $course->feeLabel()],
+            'intakes' => $course->upcomingIntakes()->get(),
+            'course' => $course,
             'action' => route('enrol.store', $course),
             'enquiryLink' => route('contact', ['subject' => 'Enrol: ' . $course->title, 'interest' => 'A training course']),
             'cover' => null,
@@ -39,11 +42,24 @@ class CheckoutController extends Controller
     {
         abort_unless($course->is_published && $course->fee !== null, 404);
 
+        // A course with open intakes is enrolled on by intake; one without uses the date on the course itself.
+        $intake = null;
+        if ($course->upcomingIntakes()->exists()) {
+            $intake = Intake::where('course_id', $course->id)->find((int) $request->input('intake_id'));
+
+            if (! $intake || ! $intake->canEnrol()) {
+                return back()->withInput()->withErrors(['intake_id' => $intake && $intake->isFull() ? 'That intake is full. Please choose another date.' : 'Please choose the intake you want to join.']);
+            }
+        }
+
+        $starts = $intake ? $intake->starts_on->format('j F Y') : ($course->start_date ? $course->startLabel() : null);
+
         return $this->placeOrder($request, [
             'type' => 'enrolment',
             'course_id' => $course->id,
-            'description' => $course->title . ($course->start_date ? ' (starting ' . $course->startLabel() . ')' : ''),
-            'amount' => $course->fee,
+            'intake_id' => $intake?->id,
+            'description' => $course->title . ($starts ? ' (starting ' . $starts . ')' : ''),
+            'amount' => $intake?->fee ?? $course->fee,
         ]);
     }
 

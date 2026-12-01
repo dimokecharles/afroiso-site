@@ -6,6 +6,7 @@ use App\Mail\EnquiryReceived;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enquiry;
+use App\Models\Intake;
 use App\Models\Publication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -22,6 +23,7 @@ class SiteController extends Controller
 
     public function home()
     {
+        Intake::refreshStartDates();
         $courses = Course::published()->get();
 
         return view('pages.home', [
@@ -43,14 +45,17 @@ class SiteController extends Controller
 
     public function courses()
     {
+        Intake::refreshStartDates();
         return view('courses.index', ['courses' => Course::published()->get()]);
     }
 
     public function course(Course $course)
     {
         abort_unless($course->is_published, 404);
+        Intake::refreshStartDates();
+        $course->refresh();
 
-        return view('courses.show', ['course' => $course]);
+        return view('courses.show', ['course' => $course, 'intakes' => $course->upcomingIntakes()->get()]);
     }
 
     public function publications()

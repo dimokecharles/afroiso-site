@@ -33,6 +33,21 @@
                     <label for="website">Leave this field empty</label>
                     <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
                 </div>
+                @if (! empty($intakes) && $intakes->isNotEmpty())
+                    <fieldset class="intake-pick">
+                        <legend>Choose your intake</legend>
+                        @foreach ($intakes as $intake)
+                            @php $left = $intake->seatsLeft(); @endphp
+                            <label @class(['intake-pick__option', 'is-full' => $left === 0])>
+                                <input type="radio" name="intake_id" value="{{ $intake->id }}" @checked((int) old('intake_id', $intakes->count() === 1 ? $intake->id : 0) === $intake->id) @disabled($left === 0) required>
+                                <span>
+                                    <strong>{{ $intake->label() }}</strong>
+                                    <small>{{ $intake->fee !== null ? 'US$' . rtrim(rtrim(number_format((float) $intake->fee, 2), '0'), '.') : $course->feeLabel() }}@if ($left === 0) &middot; Full @elseif ($left !== null) &middot; {{ $left }} {{ $left === 1 ? 'seat' : 'seats' }} left @endif</small>
+                                </span>
+                            </label>
+                        @endforeach
+                    </fieldset>
+                @endif
                 <div class="form__grid">
                     <div class="field">
                         <label for="customer_name">Full name</label>

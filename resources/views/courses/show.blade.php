@@ -49,6 +49,16 @@
                 <div><dt>Start date</dt><dd>{{ $course->startLabel() }}</dd></div>
                 <div><dt>Fee</dt><dd>{{ $course->feeLabel() }}</dd></div>
             </dl>
+            @if ($intakes->count() > 1)
+                <div class="facts__intakes">
+                    <h2>Upcoming intakes</h2>
+                    <ul>
+                        @foreach ($intakes as $intake)
+                            <li><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ $intake->label() }}@if ($intake->isFull()) <span>Full</span>@endif</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             @if ($course->fee !== null)
                 <a class="btn btn--accent btn--cut" href="{{ route('enrol.create', $course) }}">Enrol and pay<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                 <a class="text-link" href="{{ route('contact', ['subject' => 'Enrol: ' . $course->title, 'interest' => 'A training course']) }}">Or send an enquiry</a>

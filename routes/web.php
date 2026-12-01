@@ -44,6 +44,9 @@ Route::prefix('admin')->group(function () {
         // Each group below is one area of the panel. A staff member's role decides which areas they can open.
         Route::middleware('area:content')->group(function () {
             Route::resource('courses', Admin\CourseController::class)->except('show');
+            Route::post('courses/{course}/intakes', [Admin\IntakeController::class, 'store'])->name('intakes.store');
+            Route::put('intakes/{intake}', [Admin\IntakeController::class, 'update'])->name('intakes.update');
+            Route::delete('intakes/{intake}', [Admin\IntakeController::class, 'destroy'])->name('intakes.destroy');
             Route::resource('publications', Admin\PublicationController::class)->except('show');
             Route::resource('certificates', Admin\CertificateController::class)->except('show');
             Route::get('certificates/{certificate}/qr', [Admin\CertificateController::class, 'qr'])->name('certificates.qr');

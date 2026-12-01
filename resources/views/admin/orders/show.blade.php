@@ -19,6 +19,9 @@
             @endif
             {{ $order->organisation ? '(' . $order->organisation . ')' : '' }}
         </dd></div>
+        @if ($order->intake)
+            <div><dt>Intake</dt><dd>{{ $order->intake->label() }}</dd></div>
+        @endif
         @if ($order->project)
             <div><dt>Project</dt><dd>{{ $order->project->title }}</dd></div>
         @endif

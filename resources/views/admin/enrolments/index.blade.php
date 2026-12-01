@@ -7,7 +7,7 @@
     <h2>By course</h2>
     <div class="table-wrap">
         <table class="table--compact">
-            <thead><tr><th>Course</th><th>Start date</th><th>Paid</th><th>Awaiting payment</th><th><span class="vh">Actions</span></th></tr></thead>
+            <thead><tr><th>Course</th><th>Next intake</th><th>Paid</th><th>Awaiting payment</th><th><span class="vh">Actions</span></th></tr></thead>
             <tbody>
                 @foreach ($summary as $row)
                     <tr>
@@ -33,6 +33,17 @@
                 @endforeach
             </select>
         </div>
+        @if ($intakes->isNotEmpty())
+            <div class="field">
+                <label for="intake">Intake</label>
+                <select id="intake" name="intake">
+                    <option value="">All intakes</option>
+                    @foreach ($intakes as $intake)
+                        <option value="{{ $intake->id }}" @selected($intakeId === $intake->id)>{{ $intake->label() }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
         <div class="field">
             <label for="status">Payment status</label>
             <select id="status" name="status">
@@ -48,7 +59,7 @@
 <div class="panel">
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Enrolled</th><th>Name</th><th>Email</th><th>Course</th><th>Fee</th><th>Status</th><th><span class="vh">Actions</span></th></tr></thead>
+            <thead><tr><th>Enrolled</th><th>Name</th><th>Email</th><th>Course</th><th>Intake</th><th>Fee</th><th>Status</th><th><span class="vh">Actions</span></th></tr></thead>
             <tbody>
                 @forelse ($enrolments as $order)
                     <tr>
@@ -56,12 +67,13 @@
                         <td>@if ($order->contact_id)<a href="{{ route('admin.contacts.show', $order->contact_id) }}">{{ $order->customer_name }}</a>@else{{ $order->customer_name }}@endif</td>
                         <td>{{ $order->customer_email }}</td>
                         <td>{{ $order->course?->title ?? $order->description }}</td>
+                        <td>{{ $order->intake?->starts_on->format('j M Y') ?? 'Not set' }}</td>
                         <td>{{ $order->amountLabel() }}</td>
                         <td><span @class(['tag', 'tag--ok' => $order->isPaid(), 'tag--bad' => in_array($order->status, ['failed', 'cancelled']), 'tag--off' => $order->status === 'refunded'])>{{ $order->statusLabel() }}</span></td>
                         <td class="actions"><a href="{{ route('admin.orders.show', $order) }}">Open</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="7">No enrolments match.</td></tr>
+                    <tr><td colspan="8">No enrolments match.</td></tr>
                 @endforelse
             </tbody>
         </table>

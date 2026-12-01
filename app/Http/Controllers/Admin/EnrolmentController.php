@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Intake;
 use App\Models\Order;
 use Illuminate\Http\Request;
 
@@ -16,9 +17,13 @@ class EnrolmentController extends Controller
         $courseId = $courses->firstWhere('id', (int) $request->query('course'))?->id;
         $status = array_key_exists((string) $request->query('status'), Order::STATUSES) ? $request->query('status') : null;
 
-        $enrolments = Order::with('course')
+        $intakes = $courseId ? Intake::where('course_id', $courseId)->orderBy('starts_on')->get() : collect();
+        $intakeId = $intakes->firstWhere('id', (int) $request->query('intake'))?->id;
+
+        $enrolments = Order::with(['course', 'intake'])
             ->where('type', 'enrolment')
             ->when($courseId, fn ($query) => $query->where('course_id', $courseId))
+            ->when($intakeId, fn ($query) => $query->where('intake_id', $intakeId))
             ->when($status, fn ($query) => $query->where('status', $status))
             ->latest()
             ->paginate(30)
@@ -30,6 +35,8 @@ class EnrolmentController extends Controller
             'enrolments' => $enrolments,
             'courses' => $courses,
             'courseId' => $courseId,
+            'intakes' => $intakes,
+            'intakeId' => $intakeId,
             'status' => $status,
             'summary' => $courses->map(fn (Course $course) => [
                 'course' => $course,

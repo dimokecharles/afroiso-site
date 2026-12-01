@@ -18,7 +18,7 @@ class Order extends Model
 
     protected $fillable = [
         'type', 'course_id', 'publication_id', 'description', 'customer_name', 'customer_email', 'customer_phone',
-        'organisation', 'amount', 'currency', 'status', 'gateway', 'gateway_reference', 'paid_at', 'refunded_at', 'notes', 'contact_id', 'project_id',
+        'organisation', 'amount', 'currency', 'status', 'gateway', 'gateway_reference', 'paid_at', 'refunded_at', 'notes', 'contact_id', 'project_id', 'intake_id',
     ];
 
     protected $casts = [
@@ -49,6 +49,11 @@ class Order extends Model
     public function publication(): BelongsTo
     {
         return $this->belongsTo(Publication::class);
+    }
+
+    public function intake(): BelongsTo
+    {
+        return $this->belongsTo(Intake::class);
     }
 
     public function contact(): BelongsTo

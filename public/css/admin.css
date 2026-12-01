@@ -188,3 +188,10 @@ h3 { font-size: 15px; margin: 0 0 8px; color: #0F1E45; }
 .qr__code { background: #fff; border: 1px solid #D9DEE8; padding: 6px; flex: none; }
 .qr > div { flex: 1 1 280px; }
 .status-list__item--refunded i { color: #4A5568; }
+
+/* Course intakes */
+.intakes input[type="date"], .intakes input[type="number"] { width: 100%; min-width: 120px; padding: 7px 8px; border: 1px solid #C5CCDA; font: inherit; background: #fff; }
+.intakes input[type="number"] { min-width: 90px; }
+.intakes input[type="checkbox"] { width: 20px; height: 20px; accent-color: #0F1E45; }
+.actions .link { background: none; border: 0; padding: 0; font: inherit; color: #0F1E45; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.panel h3 { margin: 22px 0 12px; font-size: 17px; }

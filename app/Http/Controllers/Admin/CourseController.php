@@ -22,14 +22,14 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        Course::create($this->validated($request));
+        $course = Course::create($this->validated($request));
 
-        return redirect()->route('admin.courses.index')->with('status', 'Course added.');
+        return redirect()->to(route('admin.courses.edit', $course) . '#intakes')->with('status', 'Course added. Now add its intake dates below.');
     }
 
     public function edit(Course $course)
     {
-        return view('admin.courses.form', ['course' => $course]);
+        return view('admin.courses.form', ['course' => $course, 'intakes' => $course->intakes()->withCount(['enrolments as paid_count' => fn ($query) => $query->where('status', 'paid')])->get()]);
     }
 
     public function update(Request $request, Course $course)
@@ -59,7 +59,6 @@ class CourseController extends Controller
             'description' => ['nullable', 'string'],
             'fee' => ['nullable', 'numeric', 'min:0'],
             'delivery' => ['required', 'string', 'max:255'],
-            'start_date' => ['nullable', 'date'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 

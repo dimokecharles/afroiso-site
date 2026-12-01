@@ -766,3 +766,19 @@ dd { margin: 4px 0 0; color: var(--muted); }
     .chat__launcher { width: 56px; height: 56px; font-size: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .chat__panel { animation: none; } .chat__launcher { transition: none; } .chat__launcher:hover { transform: none; } }
+
+/* Course intakes: choice on the enrolment form, list on the course page */
+.intake-pick { border: 0; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
+.intake-pick legend { font-weight: 700; color: var(--navy); margin-bottom: 10px; padding: 0; }
+.intake-pick__option { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.intake-pick__option:has(input:checked) { border-color: var(--navy); box-shadow: inset 4px 0 0 var(--orange); }
+.intake-pick__option input { flex: none; width: 20px; height: 20px; accent-color: var(--navy); }
+.intake-pick__option span { display: grid; gap: 2px; }
+.intake-pick__option strong { color: var(--navy); }
+.intake-pick__option small { color: var(--muted); font-size: 15px; }
+.intake-pick__option.is-full { opacity: .6; cursor: not-allowed; }
+.facts__intakes h2 { font-size: 17px; margin: 0 0 10px; }
+.facts__intakes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.facts__intakes li { display: flex; gap: 10px; align-items: baseline; }
+.facts__intakes li i { color: var(--orange-text); }
+.facts__intakes li span { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
