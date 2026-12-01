@@ -182,9 +182,9 @@ class QuizTest extends TestCase
         $this->actingAs($student, 'student')->post('/student/quizzes/' . $quiz->id, $this->answers($quiz, 2));
         $sales = User::factory()->create(['role' => 'sales']);
 
-        $this->actingAs($sales)->get('/admin/quizzes/' . $quiz->id . '/results')
+        $this->actingAs($sales, 'web')->get('/admin/quizzes/' . $quiz->id . '/results')
             ->assertOk()->assertSee('Tendai Ncube')->assertSee('100%')->assertSee('Passed')->assertSeeInOrder(['Attempts', '2']);
-        $this->actingAs($sales)->get('/admin/courses/internal-auditor/progress')->assertOk()->assertSee('Quiz results')->assertSee('Module 1 quiz');
-        $this->actingAs(User::factory()->create(['role' => 'content']))->get('/admin/quizzes/' . $quiz->id . '/results')->assertStatus(403);
+        $this->actingAs($sales, 'web')->get('/admin/courses/internal-auditor/progress')->assertOk()->assertSee('Quiz results')->assertSee('Module 1 quiz');
+        $this->actingAs(User::factory()->create(['role' => 'content']), 'web')->get('/admin/quizzes/' . $quiz->id . '/results')->assertStatus(403);
     }
 }
