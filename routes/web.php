@@ -27,18 +27,18 @@ Route::post('/pay/{order:token}', [CheckoutController::class, 'pay'])->name('pay
 
 // Student registration and the student portal
 Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');
-Route::post('/register', [RegistrationController::class, 'store'])->name('register.store')->middleware('throttle:10,1');
+Route::post('/register', [RegistrationController::class, 'store'])->name('register.store')->middleware('throttle:10,1,register');
 Route::get('/register/{application:token}', [RegistrationController::class, 'show'])->name('register.status');
-Route::post('/register/{application:token}/verify', [RegistrationController::class, 'verify'])->name('register.verify')->middleware('throttle:10,1');
-Route::post('/register/{application:token}/resend', [RegistrationController::class, 'resend'])->name('register.resend')->middleware('throttle:5,1');
+Route::post('/register/{application:token}/verify', [RegistrationController::class, 'verify'])->name('register.verify')->middleware('throttle:10,1,register-verify');
+Route::post('/register/{application:token}/resend', [RegistrationController::class, 'resend'])->name('register.resend')->middleware('throttle:5,1,register-resend');
 Route::post('/register/{application:token}/documents', [RegistrationController::class, 'addDocuments'])->name('register.documents')->middleware('throttle:10,1');
 Route::prefix('student')->name('student.')->group(function () {
     Route::get('/login', [Student\AuthController::class, 'show'])->name('login');
-    Route::post('/login', [Student\AuthController::class, 'login'])->name('login.attempt')->middleware('throttle:10,1');
+    Route::post('/login', [Student\AuthController::class, 'login'])->name('login.attempt')->middleware('throttle:10,1,student-login');
     Route::get('/forgot-password', [Student\PasswordResetController::class, 'request'])->name('password.request');
-    Route::post('/forgot-password', [Student\PasswordResetController::class, 'email'])->name('password.email')->middleware('throttle:5,1');
+    Route::post('/forgot-password', [Student\PasswordResetController::class, 'email'])->name('password.email')->middleware('throttle:5,1,student-forgot');
     Route::get('/reset-password/{token}', [Student\PasswordResetController::class, 'edit'])->name('password.reset');
-    Route::post('/reset-password', [Student\PasswordResetController::class, 'update'])->name('password.store')->middleware('throttle:10,1');
+    Route::post('/reset-password', [Student\PasswordResetController::class, 'update'])->name('password.store')->middleware('throttle:10,1,student-reset');
     Route::middleware('auth:student')->group(function () {
         Route::post('/logout', [Student\AuthController::class, 'logout'])->name('logout');
         Route::get('/', [Student\PortalController::class, 'dashboard'])->name('dashboard');
