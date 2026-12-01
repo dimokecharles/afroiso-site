@@ -15,6 +15,23 @@
 @include('student._nav')
 <section class="section">
     <div class="container narrow">
+        @if (session('status'))
+            <div class="form-ok" role="status">{{ session('status') }}</div>
+        @endif
+        @if ($progress['total'] > 0)
+            <div class="progress">
+                <div class="progress__text">
+                    <strong>{{ $progress['percent'] }}% complete</strong>
+                    <span>{{ $progress['done'] }} of {{ $progress['total'] }} lessons done</span>
+                </div>
+                <div class="progress__bar" role="progressbar" aria-valuenow="{{ $progress['percent'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width: {{ $progress['percent'] }}%"></span></div>
+                @if ($continue)
+                    <a class="btn btn--accent btn--cut" href="{{ route('student.lesson', $continue) }}">{{ $progress['done'] === 0 ? 'Start the course' : 'Continue where I left off' }}<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                @else
+                    <p class="progress__done"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>You have completed every lesson.</p>
+                @endif
+            </div>
+        @endif
         @forelse ($modules as $module)
             <section class="outline">
                 <header class="outline__head">
@@ -29,9 +46,10 @@
                 <ol class="outline__lessons">
                     @forelse ($module->lessons as $lesson)
                         <li>
-                            <a href="{{ route('student.lesson', $lesson) }}">
-                                <i class="fa-solid {{ $lesson->video_url ? 'fa-circle-play' : 'fa-file-lines' }}" aria-hidden="true"></i>
-                                <span>{{ $lesson->title }}</span>
+                            @php $isDone = in_array($lesson->id, $done, true); @endphp
+                            <a href="{{ route('student.lesson', $lesson) }}" @class(['is-done' => $isDone])>
+                                <i class="fa-solid {{ $isDone ? 'fa-circle-check' : ($lesson->video_url ? 'fa-circle-play' : 'fa-file-lines') }}" aria-hidden="true"></i>
+                                <span>{{ $lesson->title }}@if ($isDone) <em class="vh-inline">(completed)</em>@endif</span>
                                 @if ($lesson->minutes)
                                     <small>{{ $lesson->minutes }} min</small>
                                 @endif

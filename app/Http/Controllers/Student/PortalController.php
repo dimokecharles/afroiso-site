@@ -17,7 +17,8 @@ class PortalController extends Controller
 
         return view('student.dashboard', [
             'student' => $student,
-            'applications' => $student->applications()->with(['course', 'intake', 'order'])->get(),
+            'applications' => $applications = $student->applications()->with(['course', 'intake', 'order'])->get(),
+            'progress' => $applications->where('status', 'enrolled')->filter->course->mapWithKeys(fn ($application) => [$application->course_id => $student->progressFor($application->course)]),
             'orders' => $student->orders()->get(),
         ]);
     }

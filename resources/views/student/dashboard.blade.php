@@ -23,7 +23,14 @@
                     </div>
                     <span @class(['portal-tag', 'portal-tag--ok' => $application->status === 'enrolled', 'portal-tag--wait' => in_array($application->status, ['submitted', 'needs-info', 'approved'])])>{{ $application->statusLabel() }}</span>
                     @if ($application->status === 'enrolled' && $application->course)
-                        <a class="btn btn--accent btn--cut" href="{{ route('student.course', $application->course) }}">Open course<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                        @php $courseProgress = $progress[$application->course_id] ?? null; @endphp
+                        @if ($courseProgress && $courseProgress['total'] > 0)
+                            <div class="portal-course__progress">
+                                <div class="progress__bar" role="progressbar" aria-valuenow="{{ $courseProgress['percent'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width: {{ $courseProgress['percent'] }}%"></span></div>
+                                <span>{{ $courseProgress['percent'] }}% complete, {{ $courseProgress['done'] }} of {{ $courseProgress['total'] }} lessons</span>
+                            </div>
+                        @endif
+                        <a class="btn btn--accent btn--cut" href="{{ route('student.course', $application->course) }}">{{ $courseProgress && $courseProgress['done'] > 0 && $courseProgress['percent'] < 100 ? 'Continue course' : 'Open course' }}<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                     @elseif ($application->status === 'approved' && $application->order)
                         <a class="btn btn--accent btn--cut" href="{{ $application->order->payUrl() }}">Pay invoice {{ $application->order->reference }}</a>
                     @elseif ($application->isOpen())

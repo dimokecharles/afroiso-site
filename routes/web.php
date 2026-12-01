@@ -44,6 +44,7 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::get('/', [Student\PortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/courses/{course}', [Student\CourseController::class, 'show'])->name('course');
         Route::get('/lessons/{lesson}', [Student\CourseController::class, 'lesson'])->name('lesson');
+        Route::post('/lessons/{lesson}/complete', [Student\CourseController::class, 'complete'])->name('lesson.complete');
         Route::get('/files/{file}', [Student\CourseController::class, 'file'])->name('file');
         Route::get('/profile', [Student\PortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [Student\PortalController::class, 'updateProfile'])->name('profile.update');
@@ -110,6 +111,7 @@ Route::prefix('admin')->group(function () {
         });
         Route::middleware('area:enrolments')->group(function () {
             Route::get('enrolments', [Admin\EnrolmentController::class, 'index'])->name('enrolments.index');
+            Route::get('courses/{course}/progress', [Admin\ProgressController::class, 'index'])->name('progress.index');
         });
         Route::middleware('area:consulting')->group(function () {
             Route::resource('projects', Admin\ProjectController::class)->except('destroy');

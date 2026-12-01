@@ -874,3 +874,21 @@ dd { margin: 4px 0 0; color: var(--muted); }
 .lesson__nav { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; padding-top: 26px; border-top: 1px solid var(--line); }
 .text-link--back::after { content: none; }
 .text-link--back::before { content: "\2190"; display: inline-block; margin-right: 8px; }
+
+/* Student portal: progress */
+.progress { background: var(--tint); border: 1px solid var(--line); border-left: 6px solid var(--orange); padding: 22px 24px; margin-bottom: 28px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.progress__text { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+.progress__text strong { font-size: 24px; color: var(--navy); }
+.progress__text span { color: var(--muted); }
+.progress__bar { width: 100%; height: 12px; background: #D9DEE8; border-radius: 6px; overflow: hidden; }
+.progress__bar span { display: block; height: 100%; background: var(--navy); border-radius: 6px; }
+.progress__done { font-weight: 700; color: #17532D; }
+.progress__done i { margin-right: 8px; }
+.outline__lessons a.is-done i { color: #1E6B3A; }
+.outline__lessons a.is-done span { color: var(--muted); }
+.vh-inline { position: absolute; left: -9999px; }
+.lesson__complete { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; background: var(--tint); border: 1px solid var(--line); padding: 18px 22px; }
+.lesson__complete p { font-weight: 700; color: var(--navy); }
+.lesson__complete p i { color: #1E6B3A; margin-right: 8px; }
+.lesson__undo { background: none; border: 0; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.portal-course__progress { flex-basis: 100%; display: grid; gap: 6px; color: var(--muted); font-size: 15px; }

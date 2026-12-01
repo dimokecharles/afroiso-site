@@ -30,6 +30,12 @@ class Course extends Model
         return $this->hasMany(Module::class)->orderBy('position')->orderBy('id');
     }
 
+    /** The lessons students can see, in order. Progress is counted against these. */
+    public function publishedLessonIds(): array
+    {
+        return $this->modules()->with(['lessons' => fn ($query) => $query->where('is_published', true)])->get()->flatMap->lessons->pluck('id')->all();
+    }
+
     public function intakes(): HasMany
     {
         return $this->hasMany(Intake::class)->orderBy('starts_on');

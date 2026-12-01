@@ -48,6 +48,26 @@ class Student extends Authenticatable
         return $this->is_active && $this->applications()->where('course_id', $course->id)->where('status', 'enrolled')->exists();
     }
 
+    public function progress(): HasMany
+    {
+        return $this->hasMany(LessonProgress::class);
+    }
+
+    /** The lessons of this course the student has completed, as lesson ids. */
+    public function completedLessonIds(Course $course): array
+    {
+        return $this->progress()->whereIn('lesson_id', $course->publishedLessonIds())->pluck('lesson_id')->all();
+    }
+
+    /** How far the student is through a course: lessons done, lessons in total, and the percentage. */
+    public function progressFor(Course $course): array
+    {
+        $total = count($course->publishedLessonIds());
+        $done = count($this->completedLessonIds($course));
+
+        return ['done' => $done, 'total' => $total, 'percent' => $total > 0 ? (int) round($done / $total * 100) : 0];
+    }
+
     public function activate(): void
     {
         if (! $this->is_active) {

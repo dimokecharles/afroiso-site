@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\LessonFile;
+use App\Models\LessonProgress;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -17,9 +18,17 @@ class CourseController extends Controller
     {
         $this->authorise($request->user('student'), $course);
 
+        $student = $request->user('student');
+        $modules = $course->modules()->with(['lessons' => fn ($query) => $query->where('is_published', true)])->get();
+        $done = $student->completedLessonIds($course);
+
         return view('student.course', [
             'course' => $course,
-            'modules' => $course->modules()->with(['lessons' => fn ($query) => $query->where('is_published', true)])->get(),
+            'modules' => $modules,
+            'done' => $done,
+            'progress' => $student->progressFor($course),
+            // Where to carry on: the first lesson that is not completed yet.
+            'continue' => $modules->flatMap->lessons->first(fn (Lesson $lesson) => ! in_array($lesson->id, $done, true)),
         ]);
     }
 
@@ -40,7 +49,36 @@ class CourseController extends Controller
             'next' => $all[$index + 1] ?? null,
             'number' => $index + 1,
             'total' => $all->count(),
+            'completed' => $request->user('student')->progress()->where('lesson_id', $lesson->id)->exists(),
         ]);
+    }
+
+    /** Mark a lesson as completed, or undo that. Completing a lesson moves on to the next one. */
+    public function complete(Request $request, Lesson $lesson)
+    {
+        $student = $request->user('student');
+        $course = $lesson->module->course;
+        $this->authorise($student, $course);
+        abort_unless($lesson->is_published, 404);
+
+        if ($request->boolean('undo')) {
+            $student->progress()->where('lesson_id', $lesson->id)->delete();
+
+            return redirect()->route('student.lesson', $lesson)->with('status', 'Marked as not completed.');
+        }
+
+        LessonProgress::firstOrCreate(['student_id' => $student->id, 'lesson_id' => $lesson->id], ['completed_at' => now()]);
+
+        $ids = $course->publishedLessonIds();
+        $next = $ids[array_search($lesson->id, $ids, true) + 1] ?? null;
+
+        if ($next) {
+            return redirect()->route('student.lesson', $next)->with('status', 'Lesson completed. Here is the next one.');
+        }
+
+        $finished = $student->progressFor($course)['percent'] === 100;
+
+        return redirect()->route('student.course', $course)->with('status', $finished ? 'Well done. You have completed every lesson in this course.' : 'Lesson completed. Some earlier lessons are still open.');
     }
 
     public function file(Request $request, LessonFile $file)

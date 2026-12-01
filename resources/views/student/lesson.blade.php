@@ -16,6 +16,9 @@
 <section class="section">
     <div class="container narrow lesson">
         <a class="text-link text-link--back" href="{{ route('student.course', $course) }}">{{ $course->title }}: all lessons</a>
+        @if (session('status'))
+            <div class="form-ok" role="status">{{ session('status') }}</div>
+        @endif
 
         @if ($embed)
             <div class="lesson__video">
@@ -46,6 +49,17 @@
             </div>
         @endif
 
+        <form method="post" action="{{ route('student.lesson.complete', $lesson) }}" class="lesson__complete">
+            @csrf
+            @if ($completed)
+                <p><i class="fa-solid fa-circle-check" aria-hidden="true"></i>You have completed this lesson.</p>
+                <button type="submit" name="undo" value="1" class="lesson__undo">Mark as not completed</button>
+            @else
+                <p>Finished this lesson?</p>
+                <button class="btn btn--accent btn--cut" type="submit">{{ $next ? 'Mark as complete and continue' : 'Mark as complete' }}<i class="fa-solid fa-check" aria-hidden="true"></i></button>
+            @endif
+        </form>
+
         <nav class="lesson__nav" aria-label="Lessons">
             @if ($previous)
                 <a class="btn btn--outline btn--cut" href="{{ route('student.lesson', $previous) }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Previous lesson</a>
@@ -53,7 +67,7 @@
                 <span></span>
             @endif
             @if ($next)
-                <a class="btn btn--accent btn--cut" href="{{ route('student.lesson', $next) }}">Next lesson<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="btn btn--outline btn--cut" href="{{ route('student.lesson', $next) }}">Next lesson<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
             @else
                 <a class="btn btn--primary btn--cut" href="{{ route('student.course', $course) }}">Back to all lessons</a>
             @endif

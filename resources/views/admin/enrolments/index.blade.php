@@ -15,7 +15,7 @@
                         <td>{{ $row['course']->startLabel() }}</td>
                         <td>{{ $row['paid'] }}</td>
                         <td>{{ $row['pending'] }}</td>
-                        <td class="actions"><a href="{{ route('admin.enrolments.index', ['course' => $row['course']->id]) }}">Show list</a></td>
+                        <td class="actions"><a href="{{ route('admin.enrolments.index', ['course' => $row['course']->id]) }}">Show list</a> <a href="{{ route('admin.progress.index', $row['course']) }}">Student progress</a></td>
                     </tr>
                 @endforeach
             </tbody>
