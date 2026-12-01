@@ -52,6 +52,13 @@
     </a>
     @endif
     @endif
+    @if ($can('applications') && $applicationsToReview > 0)
+    <a class="kpi" href="{{ route('admin.applications.index', ['status' => 'submitted']) }}">
+        <span class="kpi__label"><i class="fa-solid fa-file-signature" aria-hidden="true"></i>Applications to review</span>
+        <strong>{{ $applicationsToReview }}</strong>
+        <span class="kpi__note">Student {{ $applicationsToReview === 1 ? 'application' : 'applications' }} waiting for the office</span>
+    </a>
+    @endif
     @if ($can('enquiries'))
     <a class="kpi" href="{{ route('admin.enquiries.index', ['status' => 'new']) }}">
         <span class="kpi__label"><i class="fa-solid fa-inbox" aria-hidden="true"></i>New enquiries</span>

@@ -45,7 +45,7 @@ class TrackPageView
             return false;
         }
 
-        if ($request->is('admin', 'admin/*', 'pay/*', 'up', 'sitemap.xml')) {
+        if ($request->is('admin', 'admin/*', 'pay/*', 'register/*', 'student', 'student/*', 'up', 'sitemap.xml')) {
             return false;
         }
 

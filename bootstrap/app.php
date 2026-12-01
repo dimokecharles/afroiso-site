@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['area' => \App\Http\Middleware\RequireArea::class]);
+        // Someone who is not logged in goes to the student login from portal pages, and to the staff login from the admin panel.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('student', 'student/*') ? route('student.login') : route('login'));
         $middleware->web(append: [
             \App\Http\Middleware\UatGate::class,
             \App\Http\Middleware\TrackPageView::class,

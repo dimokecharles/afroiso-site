@@ -782,3 +782,55 @@ dd { margin: 4px 0 0; color: var(--muted); }
 .facts__intakes li { display: flex; gap: 10px; align-items: baseline; }
 .facts__intakes li i { color: var(--orange-text); }
 .facts__intakes li span { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+/* Student registration */
+.reg { display: flex; flex-direction: column; gap: 20px; }
+.reg__title { display: flex; align-items: center; gap: 12px; font-size: 22px; margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--line); }
+.reg__title:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.reg__title span { flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: var(--navy); color: #fff; font-size: 16px; font-weight: 700; border-radius: 0 0 10px 0; }
+.reg__hint { color: var(--muted); margin-top: -8px; }
+.field--file label em { display: block; font-style: normal; font-weight: 400; font-size: 15px; color: var(--muted); }
+.field--file input[type="file"] { padding: 12px 14px; min-height: 0; height: auto; }
+.reg-steps { margin: 0; padding-left: 22px; display: grid; gap: 12px; color: var(--muted); }
+.reg-note { background: #fff; border-left: 4px solid var(--orange); padding: 12px 16px; }
+.reg-more { margin-top: 36px; }
+.reg-more h2 { font-size: 24px; margin-bottom: 8px; }
+.reg-more .form { margin-top: 18px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.reg-more .field { width: 100%; }
+.form-ok { background: #E8F3EC; border-left: 6px solid #1E6B3A; padding: 14px 18px; margin-bottom: 22px; }
+.vnotice--submitted, .vnotice--approved, .vnotice--enrolled { background: var(--tint); border-color: var(--line); border-left-color: var(--navy); }
+.vnotice--submitted > i, .vnotice--approved > i, .vnotice--enrolled > i { color: var(--navy); }
+.vnotice--needs-info { background: #FFF4EA; border-color: #F3D2B5; border-left-color: var(--orange); }
+.vnotice--needs-info > i { color: var(--orange-text); }
+.vnotice + .pay-card { margin-top: 28px; }
+
+/* Student portal */
+.portal-login { max-width: 520px; }
+.portal-login .form { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.portal-login .field { width: 100%; }
+.portal-nav { background: var(--navy-deep); }
+.portal-nav__inner { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.portal-nav a, .portal-nav button { display: inline-flex; align-items: center; gap: 8px; padding: 14px 16px; color: #fff; text-decoration: none; font: inherit; font-weight: 600; background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.portal-nav a.is-active { border-bottom-color: var(--orange); }
+.portal-nav a:hover, .portal-nav button:hover { color: var(--orange-light); }
+.portal-nav form { margin-left: auto; }
+.portal { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.portal__main { flex: 2 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.portal__main > * { max-width: 100%; }
+.portal__main .form { width: 100%; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.portal__main .form .field, .portal__main .form .form__grid { width: 100%; }
+.portal__gap { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); width: 100%; }
+.portal__side { flex: 1 1 280px; min-width: 0; background: var(--tint); border: 1px solid var(--line); border-top: 4px solid var(--navy); padding: 26px; display: flex; flex-direction: column; gap: 16px; }
+.portal__side h2, .portal__main h2 { font-size: 24px; }
+.portal-course { width: 100%; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--navy); border-radius: 0 0 24px 0; padding: 22px 24px; }
+.portal-course h3 { font-size: 20px; }
+.portal-course p { color: var(--muted); margin-top: 4px; }
+.portal-course p i { margin-right: 8px; color: var(--orange-text); }
+.portal-course__note { flex-basis: 100%; }
+.portal-tag { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 6px 12px; background: #E6EAF1; color: #1B2333; }
+.portal-tag--ok { background: #E8F3EC; color: #17532D; }
+.portal-tag--wait { background: #FFE9D6; color: #7A3200; }
+.portal-invoice { display: flex; gap: 14px; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--muted); }
+.portal-invoice span { display: grid; gap: 2px; min-width: 0; }
+.portal-invoice span:last-child { text-align: right; flex: none; }
+.portal-invoice strong { color: var(--navy); }

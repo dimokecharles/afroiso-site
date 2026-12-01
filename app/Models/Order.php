@@ -80,6 +80,18 @@ class Order extends Model
     public function markPaid(string $gateway, ?string $gatewayReference = null): void
     {
         $this->update(['status' => 'paid', 'gateway' => $gateway, 'gateway_reference' => $gatewayReference, 'paid_at' => now()]);
+
+        // A paid invoice for a student application enrols the student and switches on their portal account.
+        Application::with('student')->where('order_id', $this->id)->where('status', 'approved')->get()->each(function (Application $application) {
+            $application->update(['status' => 'enrolled']);
+            $application->student->activate();
+
+            try {
+                \Illuminate\Support\Facades\Mail::to($application->student->email)->send(new \App\Mail\ApplicationMessage($application, 'welcome'));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Welcome email could not be sent: ' . $e->getMessage());
+            }
+        });
     }
 
     /** Record that the money was given back. This does not move any money; the refund itself is made at the bank or payment provider. */

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\Student;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +24,23 @@ Route::get('/publications/{publication}/buy', [CheckoutController::class, 'buy']
 Route::post('/publications/{publication}/buy', [CheckoutController::class, 'storeOrder'])->name('buy.store')->middleware('throttle:10,1');
 Route::get('/pay/{order:token}', [CheckoutController::class, 'show'])->name('pay.show');
 Route::post('/pay/{order:token}', [CheckoutController::class, 'pay'])->name('pay.process')->middleware('throttle:20,1');
+
+// Student registration and the student portal
+Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');
+Route::post('/register', [RegistrationController::class, 'store'])->name('register.store')->middleware('throttle:6,1');
+Route::get('/register/{application:token}', [RegistrationController::class, 'show'])->name('register.status');
+Route::post('/register/{application:token}/documents', [RegistrationController::class, 'addDocuments'])->name('register.documents')->middleware('throttle:10,1');
+Route::prefix('student')->name('student.')->group(function () {
+    Route::get('/login', [Student\AuthController::class, 'show'])->name('login');
+    Route::post('/login', [Student\AuthController::class, 'login'])->name('login.attempt')->middleware('throttle:10,1');
+    Route::middleware('auth:student')->group(function () {
+        Route::post('/logout', [Student\AuthController::class, 'logout'])->name('logout');
+        Route::get('/', [Student\PortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/profile', [Student\PortalController::class, 'profile'])->name('profile');
+        Route::put('/profile', [Student\PortalController::class, 'updateProfile'])->name('profile.update');
+        Route::put('/password', [Student\PortalController::class, 'updatePassword'])->name('password.update');
+    });
+});
 
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 Route::post('/contact', [SiteController::class, 'sendEnquiry'])->name('contact.send')->middleware('throttle:5,1');
@@ -61,6 +80,10 @@ Route::prefix('admin')->group(function () {
             Route::post('enquiries/{enquiry}/reply', [Admin\MessageController::class, 'reply'])->name('enquiries.reply');
             Route::post('enquiries/{enquiry}/received', [Admin\MessageController::class, 'received'])->name('enquiries.received');
             Route::post('enquiries/{enquiry}/done', [Admin\MessageController::class, 'done'])->name('enquiries.done');
+        });
+        Route::middleware('area:applications')->group(function () {
+            Route::resource('applications', Admin\ApplicationController::class)->only(['index', 'show', 'update']);
+            Route::get('applications/{application}/documents/{document}', [Admin\ApplicationController::class, 'document'])->name('applications.document');
         });
         Route::middleware('area:contacts')->group(function () {
             Route::resource('contacts', Admin\ContactController::class)->except('destroy');

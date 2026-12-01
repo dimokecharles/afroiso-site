@@ -90,6 +90,7 @@
     <div class="container topbar__inner">
         <span class="topbar__item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ config('afroiso.address') }}</span>
         <div class="topbar__links">
+            <a class="topbar__item" href="{{ route('student.login') }}"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i>Student portal</a>
             <a class="topbar__item" href="tel:{{ config('afroiso.phone_link') }}"><i class="fa-solid fa-phone" aria-hidden="true"></i>{{ config('afroiso.phone') }}</a>
             <a class="topbar__item notranslate" translate="no" href="mailto:{{ config('afroiso.email') }}"><i class="fa-solid fa-envelope" aria-hidden="true"></i>{{ config('afroiso.email') }}</a>
             {{-- Language switcher: the page is translated in the browser by Google Translate (see js/site.js) --}}
