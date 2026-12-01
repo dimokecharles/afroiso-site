@@ -834,3 +834,13 @@ dd { margin: 4px 0 0; color: var(--muted); }
 .portal-invoice span { display: grid; gap: 2px; min-width: 0; }
 .portal-invoice span:last-child { text-align: right; flex: none; }
 .portal-invoice strong { color: var(--navy); }
+
+/* Registration: email confirmation code */
+.otp { background: var(--tint); border: 1px solid var(--line); border-left: 6px solid var(--orange); border-radius: 0 0 36px 0; padding: 30px 32px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.otp h2 { font-size: 26px; }
+.otp__form { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; width: 100%; }
+.otp__form .field { flex: 0 1 240px; }
+.otp__form input { font-size: 26px; font-weight: 700; letter-spacing: 8px; text-align: center; min-height: 58px; }
+.otp__resend button { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--orange-text); text-decoration: underline; cursor: pointer; }
+.otp + .pay-card { margin-top: 28px; }
+@media (max-width: 600px) { .otp { padding: 24px 20px; } }

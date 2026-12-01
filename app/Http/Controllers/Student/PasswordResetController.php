@@ -14,7 +14,7 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 
 /**
  * "Forgot my password" for the student portal. The student asks for a link by email, and the link
- * opens a page where a new password is chosen. Links work once and expire after 60 minutes.
+ * opens a page where a new password is chosen. Links work once and expire after 30 minutes.
  */
 class PasswordResetController extends Controller
 {
@@ -41,7 +41,7 @@ class PasswordResetController extends Controller
         }
 
         // The same answer whether or not the address has an account, so nobody can use this page to find out who is a student.
-        return back()->with('status', 'If that email address has a student account, we have sent it a link to choose a new password. The link expires in 60 minutes.');
+        return back()->with('status', 'If that email address has a student account, we have sent it a link to choose a new password. The link expires in 30 minutes.');
     }
 
     public function edit(string $token)

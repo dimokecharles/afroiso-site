@@ -29,6 +29,8 @@ Route::post('/pay/{order:token}', [CheckoutController::class, 'pay'])->name('pay
 Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');
 Route::post('/register', [RegistrationController::class, 'store'])->name('register.store')->middleware('throttle:10,1');
 Route::get('/register/{application:token}', [RegistrationController::class, 'show'])->name('register.status');
+Route::post('/register/{application:token}/verify', [RegistrationController::class, 'verify'])->name('register.verify')->middleware('throttle:10,1');
+Route::post('/register/{application:token}/resend', [RegistrationController::class, 'resend'])->name('register.resend')->middleware('throttle:5,1');
 Route::post('/register/{application:token}/documents', [RegistrationController::class, 'addDocuments'])->name('register.documents')->middleware('throttle:10,1');
 Route::prefix('student')->name('student.')->group(function () {
     Route::get('/login', [Student\AuthController::class, 'show'])->name('login');

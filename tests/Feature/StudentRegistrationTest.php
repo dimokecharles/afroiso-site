@@ -45,11 +45,99 @@ class StudentRegistrationTest extends TestCase
         ];
     }
 
-    private function apply(array $extra = []): Application
+    /** Send the form without confirming the email address. */
+    private function start(array $extra = []): Application
     {
         $this->post('/register', $this->form($extra))->assertRedirect();
 
         return Application::latest('id')->first();
+    }
+
+    /** The latest code emailed for this application. */
+    private function codeFor(Application $application): string
+    {
+        return Mail::sent(ApplicationMessage::class, fn ($mail) => $mail->kind === 'code' && $mail->application->is($application))->last()->code;
+    }
+
+    /** Register and confirm the email address, so the application is with the office. */
+    private function apply(array $extra = []): Application
+    {
+        $application = $this->start($extra);
+        $this->post('/register/' . $application->token . '/verify', ['code' => $this->codeFor($application)])->assertRedirect();
+
+        return $application->fresh();
+    }
+
+    public function test_email_address_is_confirmed_with_a_code_before_the_office_sees_the_application(): void
+    {
+        $application = $this->start();
+        $this->assertSame('unverified', $application->status);
+        $this->assertNull(Student::first()->email_verified_at);
+        Mail::assertNotSent(ApplicationMessage::class, fn ($mail) => in_array($mail->kind, ['received', 'office']));
+        $code = $this->codeFor($application);
+        $this->assertMatchesRegularExpression('/^\\d{6}$/', $code);
+        $this->assertNotSame($code, $application->verify_code);
+
+        $this->get('/register/' . $application->token)->assertOk()->assertSee('Enter the code we emailed you')->assertDontSee($code);
+        $this->actingAs(User::factory()->create())->put('/admin/applications/' . $application->id, ['action' => 'approve'])->assertStatus(422);
+        auth()->logout();
+
+        $wrong = $code === '000000' ? '111111' : '000000';
+        $this->post('/register/' . $application->token . '/verify', ['code' => $wrong])->assertSessionHasErrors('code');
+        $this->assertSame('unverified', $application->fresh()->status);
+
+        $this->post('/register/' . $application->token . '/verify', ['code' => substr($code, 0, 3) . ' ' . substr($code, 3)])->assertRedirect();
+        $this->assertSame('submitted', $application->fresh()->status);
+        $this->assertNotNull(Student::first()->email_verified_at);
+        Mail::assertSent(ApplicationMessage::class, fn ($mail) => $mail->kind === 'office');
+        $this->post('/register/' . $application->token . '/verify', ['code' => $code])->assertStatus(403);
+    }
+
+    public function test_code_stops_working_after_five_wrong_tries_or_ten_minutes_and_can_be_resent(): void
+    {
+        $application = $this->start();
+        $code = $this->codeFor($application);
+        $wrong = $code === '000000' ? '111111' : '000000';
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/register/' . $application->token . '/verify', ['code' => $wrong])->assertSessionHasErrors('code');
+        }
+        $this->post('/register/' . $application->token . '/verify', ['code' => $code])->assertSessionHasErrors('code');
+        $this->assertSame('unverified', $application->fresh()->status);
+
+        // A new code cannot be asked for straight away.
+        $this->post('/register/' . $application->token . '/resend')->assertSessionHasErrors('code');
+        $this->travel(2)->minutes();
+        $this->post('/register/' . $application->token . '/resend')->assertSessionHas('status');
+        $second = $this->codeFor($application);
+
+        $this->travel(11)->minutes();
+        $this->post('/register/' . $application->token . '/verify', ['code' => $second])->assertSessionHasErrors('code');
+        $this->post('/register/' . $application->token . '/resend')->assertSessionHas('status');
+        $this->post('/register/' . $application->token . '/verify', ['code' => $this->codeFor($application)])->assertRedirect();
+        $this->assertSame('submitted', $application->fresh()->status);
+    }
+
+    public function test_unconfirmed_registration_is_replaced_when_the_form_is_sent_again(): void
+    {
+        $first = $this->start();
+        $path = $first->documents()->first()->path;
+        $second = $this->start(['name' => 'Tendai T. Ncube']);
+
+        $this->assertSame(1, Student::count());
+        $this->assertSame(1, Application::count());
+        $this->assertSame('Tendai T. Ncube', Student::first()->name);
+        $this->assertNotSame($first->id, $second->id);
+        Storage::disk('local')->assertMissing($path);
+    }
+
+    public function test_uat_site_shows_the_code_because_it_does_not_send_email(): void
+    {
+        config(['afroiso.uat' => true, 'afroiso.uat_password' => null, 'mail.default' => 'log']);
+        $this->post('/register', $this->form())->assertSessionHas('uat_code');
+
+        config(['afroiso.uat' => false]);
+        $this->post('/register', $this->form(['email' => 'other@example.com']))->assertSessionMissing('uat_code');
     }
 
     public function test_registration_form_lists_open_intakes(): void

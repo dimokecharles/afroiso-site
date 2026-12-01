@@ -3,14 +3,14 @@
 @section('robots', 'noindex, nofollow')
 
 @php
-    $icons = ['submitted' => 'fa-hourglass-half', 'needs-info' => 'fa-circle-exclamation', 'approved' => 'fa-circle-check', 'enrolled' => 'fa-graduation-cap', 'rejected' => 'fa-circle-xmark'];
+    $icons = ['unverified' => 'fa-envelope-circle-check', 'submitted' => 'fa-hourglass-half', 'needs-info' => 'fa-circle-exclamation', 'approved' => 'fa-circle-check', 'enrolled' => 'fa-graduation-cap', 'rejected' => 'fa-circle-xmark'];
 @endphp
 
 @section('content')
 <section class="page-head page-head--about">
     <div class="container">
         <div class="eyebrow eyebrow--light">Student registration</div>
-        <h1>{{ session('submitted') ? 'Thank you. We received your application.' : 'Your application' }}</h1>
+        <h1>{{ $application->status === 'unverified' ? 'Confirm your email address' : (session('submitted') ? 'Thank you. We received your application.' : 'Your application') }}</h1>
         <p>Application {{ $application->reference() }} for {{ $application->course?->title }}</p>
     </div>
 </section>
@@ -23,6 +23,28 @@
             <div class="form-error" role="alert">{{ $errors->first() }}</div>
         @endif
 
+        @if ($application->status === 'unverified')
+            <div class="otp">
+                <h2>Enter the code we emailed you</h2>
+                <p>We sent a six-digit code to <strong>{{ $application->student->email }}</strong>. Enter it here to confirm your email address and send your application to our office. The code expires {{ \App\Models\Application::CODE_MINUTES }} minutes after it was sent.</p>
+                @if (session('uat_code'))
+                    <p class="reg-note"><strong>UAT only:</strong> this test site does not send emails, so here is the code: <strong>{{ session('uat_code') }}</strong></p>
+                @endif
+                <form method="post" action="{{ route('register.verify', ['application' => $application->token]) }}" class="otp__form">
+                    @csrf
+                    <div class="field">
+                        <label for="code">Six-digit code</label>
+                        <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" maxlength="8" required autofocus>
+                    </div>
+                    <button class="btn btn--accent btn--cut" type="submit">Confirm and send my application<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                </form>
+                <form method="post" action="{{ route('register.resend', ['application' => $application->token]) }}" class="otp__resend">
+                    @csrf
+                    <p>No email? Check your spam folder, or <button type="submit">send me a new code</button>.</p>
+                </form>
+                <p class="checkout-alt">Wrong email address? <a href="{{ route('register.create', ['course' => $application->course?->slug]) }}">Start the registration again</a>.</p>
+            </div>
+        @else
         <div class="vnotice vnotice--{{ $application->status }}" role="status">
             <i class="fa-solid {{ $icons[$application->status] ?? 'fa-circle-info' }}" aria-hidden="true"></i>
             <div>
@@ -49,6 +71,8 @@
                 @endif
             </div>
         </div>
+
+        @endif
 
         <div class="pay-card">
             <dl class="cert__facts">

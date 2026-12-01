@@ -11,8 +11,10 @@ use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 
 /**
@@ -90,12 +92,20 @@ class RegistrationController extends Controller
             'address' => $data['address'], 'country' => $data['country'], 'employer' => $data['employer'] ?? null, 'job_title' => $data['job_title'] ?? null,
         ];
 
+        // A registration that was started but never confirmed is replaced by this one.
+        if ($existing) {
+            foreach ($existing->applications()->where('status', 'unverified')->with('documents')->get() as $stale) {
+                Storage::disk('local')->delete($stale->documents->pluck('path')->all());
+                $stale->delete();
+            }
+        }
+
         $application = DB::transaction(function () use ($existing, $details, $course, $intake, $data) {
-            $details['contact_id'] = Contact::sync($details['name'], $details['email'], $details['phone'], $details['employer'], 'registration')?->id;
             $student = $existing ?: new Student();
             $student->fill($details)->save();
 
             return $student->applications()->create([
+                'status' => 'unverified',
                 'course_id' => $course->id,
                 'intake_id' => $intake?->id,
                 'is_sponsored' => (bool) ($data['is_sponsored'] ?? false),
@@ -109,10 +119,56 @@ class RegistrationController extends Controller
             }
         }
 
-        $this->send($email, new ApplicationMessage($application, 'received'));
+        // The application reaches the office only after the student confirms the email address with the code.
+        $this->sendCode($application);
+
+        return redirect()->route('register.status', ['application' => $application->token]);
+    }
+
+    /** Check the six-digit code. A correct code confirms the email address and sends the application to the office. */
+    public function verify(Request $request, Application $application)
+    {
+        abort_unless($application->status === 'unverified', 403);
+        $code = preg_replace('/\D/', '', (string) $request->validate(['code' => ['required', 'string', 'max:20']])['code']);
+
+        if (! $application->codeIsUsable()) {
+            return back()->withErrors(['code' => 'This code has expired or was tried too many times. Ask for a new code below.']);
+        }
+
+        if (! Hash::check($code, $application->verify_code)) {
+            $application->increment('verify_attempts');
+            $left = Application::CODE_TRIES - $application->verify_attempts;
+
+            return back()->withErrors(['code' => $left > 0
+                ? 'That code is not correct. You have ' . $left . ' more ' . ($left === 1 ? 'try' : 'tries') . '.'
+                : 'That code is not correct. Ask for a new code below.']);
+        }
+
+        $student = $application->student;
+        $student->forceFill([
+            'email_verified_at' => now(),
+            'contact_id' => $student->contact_id ?: Contact::sync($student->name, $student->email, $student->phone, $student->employer, 'registration')?->id,
+        ])->save();
+        $application->forceFill(['status' => 'submitted', 'verify_code' => null, 'verify_expires_at' => null])->save();
+
+        $this->send($student->email, new ApplicationMessage($application, 'received'));
         $this->send(config('afroiso.office_email'), new ApplicationMessage($application, 'office'));
 
         return redirect()->route('register.status', ['application' => $application->token])->with('submitted', true);
+    }
+
+    /** Email a fresh code, at most once a minute. */
+    public function resend(Application $application)
+    {
+        abort_unless($application->status === 'unverified', 403);
+
+        if ($application->verify_sent_at && $application->verify_sent_at->gt(now()->subMinute())) {
+            return back()->withErrors(['code' => 'A code was sent less than a minute ago. Please wait a moment before asking for another.']);
+        }
+
+        $this->sendCode($application);
+
+        return back()->with('status', 'A new code was sent to ' . $application->student->email . '.');
     }
 
     /** The student's private page for one application. */
@@ -149,6 +205,17 @@ class RegistrationController extends Controller
         $this->send(config('afroiso.office_email'), new ApplicationMessage($application->load('student', 'course', 'intake'), 'office'));
 
         return back()->with('status', 'Thank you. Your documents were added and the office has been told.');
+    }
+
+    private function sendCode(Application $application): void
+    {
+        $code = $application->newCode();
+        $this->send($application->student->email, new ApplicationMessage($application, 'code', $code));
+
+        // The UAT site saves emails instead of sending them, so testers are shown the code on the page. This never happens on the live site.
+        if (config('afroiso.uat') && config('mail.default') === 'log') {
+            session()->flash('uat_code', $code);
+        }
     }
 
     /** What can be applied for: every open intake, and every published course that has no intakes. */

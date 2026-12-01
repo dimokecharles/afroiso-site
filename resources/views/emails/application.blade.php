@@ -2,7 +2,13 @@
 <html lang="en">
 <body style="font-family: Arial, sans-serif; color: #1B2333; line-height: 1.5">
     @php $student = $application->student; @endphp
-    @if ($kind === 'office')
+    @if ($kind === 'code')
+        <h2 style="color: #0F1E45">Confirm your email address</h2>
+        <p>Dear {{ $student->name }}, enter this code on the registration page to confirm your email address and send your application for {{ $application->course?->title }}:</p>
+        <p style="font-size: 30px; font-weight: bold; letter-spacing: 6px; color: #0F1E45">{{ $code }}</p>
+        <p>The code expires in {{ \App\Models\Application::CODE_MINUTES }} minutes. If you did not start a registration with us, ignore this email.</p>
+        <p><a href="{{ $application->statusUrl() }}">Open the registration page</a></p>
+    @elseif ($kind === 'office')
         <h2 style="color: #0F1E45">New student application</h2>
         <p>{{ $student->name }} has applied for {{ $application->course?->title }}{{ $application->intake ? ' (' . $application->intake->label() . ')' : '' }}.</p>
         <p><strong>Email:</strong> {{ $student->email }}</p>

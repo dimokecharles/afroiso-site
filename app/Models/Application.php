@@ -13,7 +13,13 @@ use Illuminate\Support\Str;
  */
 class Application extends Model
 {
+    /** A code is good for this many minutes and this many tries. */
+    public const CODE_MINUTES = 10;
+
+    public const CODE_TRIES = 5;
+
     public const STATUSES = [
+        'unverified' => 'Email not confirmed yet',
         'submitted' => 'Waiting for review',
         'needs-info' => 'More information needed',
         'approved' => 'Approved, awaiting payment',
@@ -32,7 +38,9 @@ class Application extends Model
 
     protected $fillable = ['student_id', 'course_id', 'intake_id', 'is_sponsored', 'status', 'review_note', 'reviewed_by', 'reviewed_at', 'accepted_terms_at', 'order_id'];
 
-    protected $casts = ['is_sponsored' => 'boolean', 'reviewed_at' => 'datetime', 'accepted_terms_at' => 'datetime'];
+    protected $hidden = ['verify_code'];
+
+    protected $casts = ['is_sponsored' => 'boolean', 'reviewed_at' => 'datetime', 'accepted_terms_at' => 'datetime', 'verify_expires_at' => 'datetime', 'verify_sent_at' => 'datetime'];
 
     protected static function booted(): void
     {
@@ -70,6 +78,25 @@ class Application extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(ApplicationDocument::class);
+    }
+
+    /** Make a new six-digit code. Only its hash is stored; the code itself is returned once, to be emailed. */
+    public function newCode(): string
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $this->forceFill([
+            'verify_code' => \Illuminate\Support\Facades\Hash::make($code),
+            'verify_expires_at' => now()->addMinutes(self::CODE_MINUTES),
+            'verify_attempts' => 0,
+            'verify_sent_at' => now(),
+        ])->save();
+
+        return $code;
+    }
+
+    public function codeIsUsable(): bool
+    {
+        return $this->verify_code !== null && $this->verify_expires_at?->isFuture() && $this->verify_attempts < self::CODE_TRIES;
     }
 
     public function statusLabel(): string

@@ -70,7 +70,7 @@ class StudentPasswordResetTest extends TestCase
         $this->post('/student/reset-password', ['token' => 'made-up', 'email' => 'tendai@example.com', 'password' => 'new-password-2', 'password_confirmation' => 'new-password-2'])->assertSessionHasErrors('email');
 
         $token = Password::broker('students')->createToken($this->student);
-        $this->travel(61)->minutes();
+        $this->travel(31)->minutes();
         $this->post('/student/reset-password', ['token' => $token, 'email' => 'tendai@example.com', 'password' => 'new-password-2', 'password_confirmation' => 'new-password-2'])->assertSessionHasErrors('email');
         $this->post('/student/login', ['email' => 'tendai@example.com', 'password' => 'old-password-1'])->assertRedirect('/student');
     }

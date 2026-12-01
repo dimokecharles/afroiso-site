@@ -9,7 +9,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-/** The email with the link a student uses to choose a new portal password. The link works once, for 60 minutes. */
+/** The email with the link a student uses to choose a new portal password. The link works once, for 30 minutes. */
 class StudentPasswordReset extends Mailable
 {
     use Queueable, SerializesModels;
