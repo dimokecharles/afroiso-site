@@ -131,8 +131,8 @@
                 </div>
             @endif
             @if ($course->fee !== null)
-                <a class="btn btn--accent btn--cut" href="{{ route('enrol.create', $course) }}">Enrol and pay<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                <a class="text-link" href="{{ route('register.create', ['course' => $course->slug]) }}">Register as a student</a>
+                {{-- Enrolling starts with registration, so every learner has a student account for the e-learning portal. Payment follows once the office approves. --}}
+                <a class="btn btn--accent btn--cut" href="{{ route('register.create', ['course' => $course->slug]) }}">Enrol on this course<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                 <a class="text-link" href="{{ route('contact', ['subject' => 'Enrol: ' . $course->title, 'interest' => 'A training course']) }}">Or send an enquiry</a>
             @else
                 <a class="btn btn--primary" href="{{ route('contact', ['subject' => 'Enrol: ' . $course->title, 'interest' => 'A training course']) }}">Enrol on this course</a>

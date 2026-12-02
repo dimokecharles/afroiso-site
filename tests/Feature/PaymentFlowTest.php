@@ -25,7 +25,7 @@ class PaymentFlowTest extends TestCase
     {
         $course = Course::where('slug', 'iso-9001-quality-management')->firstOrFail();
 
-        $this->get('/courses/' . $course->slug)->assertOk()->assertSee('/courses/' . $course->slug . '/enrol', false);
+        $this->get('/courses/' . $course->slug)->assertOk()->assertSee('/register?course=' . $course->slug, false);
         $this->get('/courses/' . $course->slug . '/enrol')->assertOk()->assertSee('Continue to payment');
 
         $response = $this->post('/courses/' . $course->slug . '/enrol', $this->customer);
