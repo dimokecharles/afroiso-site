@@ -47,6 +47,23 @@
         </div>
         <div class="form__row">
             <div class="field">
+                <label for="outcomes">What students will learn (optional)</label>
+                <textarea id="outcomes" name="outcomes" rows="6">{{ old('outcomes', $course->outcomes) }}</textarea>
+                <small>One outcome per line. Shown as a ticked list on the course page.</small>
+            </div>
+            <div class="field">
+                <label for="requirements">Requirements (optional)</label>
+                <textarea id="requirements" name="requirements" rows="6">{{ old('requirements', $course->requirements) }}</textarea>
+                <small>One requirement per line, for example a prior course or a device with internet.</small>
+            </div>
+        </div>
+        <div class="field">
+            <label for="faqs">Questions and answers (optional)</label>
+            <textarea id="faqs" name="faqs" rows="8">{{ old('faqs', $course->faqs) }}</textarea>
+            <small>Type the question on one line and the answer on the next line or lines. Leave an empty line before the next question.</small>
+        </div>
+        <div class="form__row">
+            <div class="field">
                 <label for="fee">Fee in US dollars</label>
                 <input id="fee" name="fee" type="number" step="0.01" min="0" value="{{ old('fee', $course->fee) }}">
                 <small>The usual fee. An intake can have its own fee.</small>
@@ -62,6 +79,7 @@
             </div>
         </div>
         <label class="check"><input type="checkbox" name="is_published" value="1" @checked(old('is_published', $course->is_published))> Show this course on the website</label>
+        <label class="check"><input type="checkbox" name="is_sequential" value="1" @checked(old('is_sequential', $course->is_sequential))> Students must work through the lessons in order (each lesson opens when the one before it is completed, and quizzes and assignments open when their lessons are completed)</label>
         <div class="form__actions"><button class="btn" type="submit">Save course</button></div>
     </form>
 </div>

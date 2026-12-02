@@ -72,6 +72,7 @@ class AssignmentController extends Controller
         $student = $request->user('student');
         abort_unless($student->isEnrolledOn($assignment->course), 403, 'You are not enrolled on this course.');
         abort_unless($assignment->is_published, 404);
+        abort_if(\App\Support\CourseAccess::assessmentLocked($student, $assignment), 403, 'This opens when you have completed the lessons before it.');
 
         return $student;
     }

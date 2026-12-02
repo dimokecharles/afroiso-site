@@ -37,6 +37,7 @@ class StudentRegistrationTest extends TestCase
         return $extra + [
             'choice' => $this->course->id . ':' . $this->intake->id,
             'name' => 'Tendai Ncube', 'date_of_birth' => '1990-05-04', 'nationality' => 'Zimbabwean',
+            'id_type' => 'national_id', 'id_number' => '63-123456 a 42', 'qualification_level' => 'bachelor', 'qualification_institution' => 'University of Zimbabwe', 'qualification_year' => 2012,
             'email' => 'Tendai@Example.com', 'phone' => '+263 77 000 0000', 'address' => "12 Samora Machel Avenue\nHarare", 'country' => 'Zimbabwe',
             'password' => 'correct-horse-9', 'password_confirmation' => 'correct-horse-9',
             'doc_id' => UploadedFile::fake()->create('id.pdf', 200, 'application/pdf'),

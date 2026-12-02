@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Certificate {{ $certificate->number }} | {{ config('afroiso.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('css/certificate.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/certificate.css') }}?v=2">
 </head>
 <body>
     <div class="bar">
@@ -40,6 +40,9 @@
                         <div class="cert__rule"></div>
                         <p class="cert__line">This is to certify that</p>
                         <p class="cert__name">{{ $certificate->holder_name }}</p>
+                        @if ($idNumber)
+                            <p class="cert__line cert__id">ID / passport no. {{ $idNumber }}</p>
+                        @endif
                         <p class="cert__line">has completed all lessons and met all assessment requirements of</p>
                         <p class="cert__course">{{ $certificate->course_title }}</p>
                     </div>

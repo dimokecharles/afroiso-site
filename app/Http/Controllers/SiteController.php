@@ -55,7 +55,21 @@ class SiteController extends Controller
         Intake::refreshStartDates();
         $course->refresh();
 
-        return view('courses.show', ['course' => $course, 'intakes' => $course->upcomingIntakes()->get()]);
+        // The public outline: published lessons, quizzes and assignments by title only. The content itself stays in the student portal.
+        $published = fn ($query) => $query->where('is_published', true);
+        $curriculum = $course->modules()->with(['lessons' => $published, 'quizzes' => $published, 'assignments' => $published])->get()
+            ->filter(fn ($module) => $module->lessons->isNotEmpty() || $module->quizzes->isNotEmpty() || $module->assignments->isNotEmpty())->values();
+        $finalItems = $course->assignments()->whereNull('module_id')->where('is_published', true)->get()->map(fn ($item) => ['icon' => 'fa-file-arrow-up', 'label' => 'Assignment: ' . $item->title])
+            ->concat($course->quizzes()->whereNull('module_id')->where('is_published', true)->get()->map(fn ($item) => ['icon' => 'fa-list-check', 'label' => 'Quiz: ' . $item->title]));
+
+        return view('courses.show', [
+            'course' => $course,
+            'intakes' => $course->upcomingIntakes()->get(),
+            'curriculum' => $curriculum,
+            'finalItems' => $finalItems,
+            'lessonCount' => $curriculum->sum(fn ($module) => $module->lessons->count()),
+            'minutes' => (int) $curriculum->sum(fn ($module) => $module->lessons->sum('minutes')),
+        ]);
     }
 
     public function publications()

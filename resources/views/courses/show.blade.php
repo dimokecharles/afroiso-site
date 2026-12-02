@@ -42,6 +42,77 @@
             @else
                 <p>Full course details will be published here shortly. Contact our office for the course outline.</p>
             @endif
+
+            @if ($course->lines('outcomes'))
+                <section class="course-block">
+                    <h2>What you will learn</h2>
+                    <ul class="ticks">
+                        @foreach ($course->lines('outcomes') as $line)
+                            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ $line }}</li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
+            @if ($curriculum->isNotEmpty())
+                <section class="course-block">
+                    <h2>Course curriculum</h2>
+                    <p class="course-block__meta">{{ $curriculum->count() }} {{ $curriculum->count() === 1 ? 'module' : 'modules' }}, {{ $lessonCount }} {{ $lessonCount === 1 ? 'lesson' : 'lessons' }}@if ($minutes > 0), about {{ $minutes >= 60 ? intdiv($minutes, 60) . ' h ' . ($minutes % 60 ? $minutes % 60 . ' min' : '') : $minutes . ' min' }} of study @endif</p>
+                    <div class="faq curriculum">
+                        @foreach ($curriculum as $module)
+                            <details @if ($loop->first) open @endif>
+                                <summary>{{ $module->title }}</summary>
+                                <ul>
+                                    @foreach ($module->lessons as $lesson)
+                                        <li><i class="fa-solid {{ $lesson->video_url ? 'fa-circle-play' : 'fa-file-lines' }}" aria-hidden="true"></i><span>{{ $lesson->title }}</span>@if ($lesson->minutes)<small>{{ $lesson->minutes }} min</small>@endif</li>
+                                    @endforeach
+                                    @foreach ($module->assignments as $assignment)
+                                        <li><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><span>Assignment: {{ $assignment->title }}</span></li>
+                                    @endforeach
+                                    @foreach ($module->quizzes as $quiz)
+                                        <li><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>Quiz: {{ $quiz->title }}</span>@if ($quiz->time_limit)<small>{{ $quiz->time_limit }} min</small>@endif</li>
+                                    @endforeach
+                                </ul>
+                            </details>
+                        @endforeach
+                        @if ($finalItems->isNotEmpty())
+                            <details>
+                                <summary>Final assessment</summary>
+                                <ul>
+                                    @foreach ($finalItems as $item)
+                                        <li><i class="fa-solid {{ $item['icon'] }}" aria-hidden="true"></i><span>{{ $item['label'] }}</span></li>
+                                    @endforeach
+                                </ul>
+                            </details>
+                        @endif
+                    </div>
+                </section>
+            @endif
+
+            @if ($course->lines('requirements'))
+                <section class="course-block">
+                    <h2>Requirements</h2>
+                    <ul class="ticks ticks--plain">
+                        @foreach ($course->lines('requirements') as $line)
+                            <li><i class="fa-solid fa-angle-right" aria-hidden="true"></i>{{ $line }}</li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
+            @if ($course->faqList())
+                <section class="course-block">
+                    <h2>Questions and answers</h2>
+                    <div class="faq">
+                        @foreach ($course->faqList() as $faq)
+                            <details>
+                                <summary>{{ $faq['question'] }}</summary>
+                                <p>{!! nl2br(e($faq['answer'])) !!}</p>
+                            </details>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
         </div>
         <aside class="facts">
             <dl>

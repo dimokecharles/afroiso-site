@@ -57,12 +57,16 @@ class CourseController extends Controller
             'category' => ['nullable', 'string', 'max:255'],
             'summary' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string'],
+            'outcomes' => ['nullable', 'string', 'max:5000'],
+            'requirements' => ['nullable', 'string', 'max:5000'],
+            'faqs' => ['nullable', 'string', 'max:20000'],
             'fee' => ['nullable', 'numeric', 'min:0'],
             'delivery' => ['required', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $data['is_published'] = $request->boolean('is_published');
+        $data['is_sequential'] = $request->boolean('is_sequential');
         $data['sort_order'] = $data['sort_order'] ?? 0;
 
         return $data;

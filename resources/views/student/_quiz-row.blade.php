@@ -1,6 +1,7 @@
 <li>
-    <a href="{{ route('student.quiz', $item['quiz']) }}" @class(['is-done' => $item['standing']['passed'], 'is-quiz'])>
-        <i class="fa-solid {{ $item['standing']['passed'] ? 'fa-circle-check' : 'fa-list-check' }}" aria-hidden="true"></i>
+    @php $itemLocked = isset($lockedItems) && $lockedItems($item['quiz']); @endphp
+    <a @if (! $itemLocked) href="{{ route('student.quiz', $item['quiz']) }}" @else aria-disabled="true" @endif @class(['is-locked' => $itemLocked, 'is-done' => $item['standing']['passed'], 'is-quiz'])>
+        <i class="fa-solid {{ $itemLocked ? 'fa-lock' : ($item['standing']['passed'] ? 'fa-circle-check' : 'fa-list-check') }}" aria-hidden="true"></i>
         <span>Quiz: {{ $item['quiz']->title }}</span>
         <small>
             @if ($item['standing']['passed'])

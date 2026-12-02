@@ -47,6 +47,12 @@
                 <div><dt>Name for the certificate</dt><dd>{{ $student->name }}</dd></div>
                 <div><dt>Date of birth</dt><dd>{{ $student->date_of_birth?->format('j F Y') }}</dd></div>
                 <div><dt>Nationality</dt><dd>{{ $student->nationality }}</dd></div>
+                @if ($student->id_number)
+                    <div><dt>{{ $student->idTypeLabel() }} number</dt><dd>{{ $student->id_number }}</dd></div>
+                @endif
+                @if ($student->qualificationLabel())
+                    <div><dt>Highest qualification</dt><dd>{{ $student->qualificationLabel() }}{{ $student->qualification_institution ? ', ' . $student->qualification_institution : '' }}{{ $student->qualification_year ? ' (' . $student->qualification_year . ')' : '' }}</dd></div>
+                @endif
                 <div><dt>Email</dt><dd><a href="mailto:{{ $student->email }}">{{ $student->email }}</a></dd></div>
                 <div><dt>Phone</dt><dd>{{ $student->phone }}</dd></div>
                 @if ($student->whatsapp)

@@ -57,6 +57,7 @@ class PortalController extends Controller
 
         return view('student.certificate', [
             'delivery' => $course?->delivery ?: 'E-learning',
+            'idNumber' => $student->id_number,
             'period' => ($application?->intake ? $application->intake->starts_on->format('j F Y') : ($application?->created_at?->format('j F Y') ?? $certificate->issued_on->format('j F Y'))) . ' to ' . $certificate->issued_on->format('j F Y'),
             'result' => $result,
             // The course's first facilitator signs as lead facilitator, unless a name is set under Website text.

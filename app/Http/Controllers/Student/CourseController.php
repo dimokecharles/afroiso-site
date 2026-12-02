@@ -9,6 +9,7 @@ use App\Models\LessonFile;
 use App\Models\LessonProgress;
 use App\Models\Student;
 use App\Support\Completion;
+use App\Support\CourseAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -33,6 +34,8 @@ class CourseController extends Controller
             // Where to carry on: the first lesson that is not completed yet.
             'continue' => $modules->flatMap->lessons->first(fn (Lesson $lesson) => ! in_array($lesson->id, $done, true)),
             'standing' => Completion::standing($student, $course),
+            'locked' => CourseAccess::lockedLessonIds($student, $course),
+            'lockedItems' => fn ($item) => CourseAccess::assessmentLocked($student, $item),
             'certificate' => $student->certificates()->where('course_id', $course->id)->first(),
         ]);
     }
@@ -40,8 +43,13 @@ class CourseController extends Controller
     public function lesson(Request $request, Lesson $lesson)
     {
         $course = $lesson->module->course;
-        $this->authorise($request->user('student'), $course);
+        $student = $request->user('student');
+        $this->authorise($student, $course);
         abort_unless($lesson->is_published, 404);
+
+        if (CourseAccess::lessonLocked($student, $lesson)) {
+            return redirect()->route('student.course', $course)->withErrors('That lesson opens when you have completed the lessons before it.');
+        }
 
         // Every published lesson of the course in order, to find the one before and the one after.
         $all = $course->modules()->with(['lessons' => fn ($query) => $query->where('is_published', true)])->get()->flatMap->lessons->values();
@@ -54,7 +62,11 @@ class CourseController extends Controller
             'next' => $all[$index + 1] ?? null,
             'number' => $index + 1,
             'total' => $all->count(),
-            'completed' => $request->user('student')->progress()->where('lesson_id', $lesson->id)->exists(),
+            'completed' => $student->progress()->where('lesson_id', $lesson->id)->exists(),
+            // The course outline beside the lesson.
+            'outline' => $course->modules()->with(['lessons' => fn ($query) => $query->where('is_published', true)])->get(),
+            'done' => $student->completedLessonIds($course),
+            'locked' => CourseAccess::lockedLessonIds($student, $course),
         ]);
     }
 
@@ -65,6 +77,7 @@ class CourseController extends Controller
         $course = $lesson->module->course;
         $this->authorise($student, $course);
         abort_unless($lesson->is_published, 404);
+        abort_if(CourseAccess::lessonLocked($student, $lesson), 403, 'Complete the earlier lessons first.');
 
         if ($request->boolean('undo')) {
             $student->progress()->where('lesson_id', $lesson->id)->delete();
@@ -95,6 +108,7 @@ class CourseController extends Controller
         $lesson = $file->lesson;
         $this->authorise($request->user('student'), $lesson->module->course);
         abort_unless($lesson->is_published && Storage::disk('local')->exists($file->path), 404);
+        abort_if(CourseAccess::lessonLocked($request->user('student'), $lesson), 403, 'Complete the earlier lessons first.');
 
         return Storage::disk('local')->download($file->path, $file->original_name);
     }

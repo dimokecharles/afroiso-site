@@ -89,6 +89,12 @@
                 <div><dt>Email</dt><dd>{{ $student->email }}</dd></div>
                 <div><dt>Date of birth</dt><dd>{{ $student->date_of_birth?->format('j F Y') }}</dd></div>
                 <div><dt>Nationality</dt><dd>{{ $student->nationality }}</dd></div>
+                @if ($student->id_number)
+                    <div><dt>{{ $student->idTypeLabel() }} number</dt><dd>{{ $student->id_number }}</dd></div>
+                @endif
+                @if ($student->qualificationLabel())
+                    <div><dt>Highest qualification</dt><dd>{{ $student->qualificationLabel() }}</dd></div>
+                @endif
             </dl>
             <p>To change any of these, <a href="{{ route('contact', ['subject' => 'Change my student details']) }}">contact our office</a>.</p>
         </aside>

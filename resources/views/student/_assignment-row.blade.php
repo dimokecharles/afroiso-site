@@ -1,7 +1,8 @@
 @php $latest = $item['latest']; @endphp
 <li>
-    <a href="{{ route('student.assignment', $item['assignment']) }}" @class(['is-done' => $latest && $latest->passed(), 'is-quiz'])>
-        <i class="fa-solid {{ $latest && $latest->passed() ? 'fa-circle-check' : 'fa-file-arrow-up' }}" aria-hidden="true"></i>
+    @php $itemLocked = isset($lockedItems) && $lockedItems($item['assignment']); @endphp
+    <a @if (! $itemLocked) href="{{ route('student.assignment', $item['assignment']) }}" @else aria-disabled="true" @endif @class(['is-locked' => $itemLocked, 'is-done' => $latest && $latest->passed(), 'is-quiz'])>
+        <i class="fa-solid {{ $itemLocked ? 'fa-lock' : ($latest && $latest->passed() ? 'fa-circle-check' : 'fa-file-arrow-up') }}" aria-hidden="true"></i>
         <span>Assignment: {{ $item['assignment']->title }}</span>
         <small>
             @if (! $latest)

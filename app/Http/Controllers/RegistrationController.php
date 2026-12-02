@@ -46,6 +46,11 @@ class RegistrationController extends Controller
             'name' => ['required', 'string', 'max:160'],
             'date_of_birth' => ['required', 'date', 'before:today', 'after:1900-01-01'],
             'nationality' => ['required', 'string', 'max:80'],
+            'id_type' => ['required', 'in:' . implode(',', array_keys(Student::ID_TYPES))],
+            'id_number' => ['required', 'string', 'min:4', 'max:60'],
+            'qualification_level' => ['required', 'in:' . implode(',', array_keys(Student::QUALIFICATIONS))],
+            'qualification_institution' => ['nullable', 'string', 'max:160'],
+            'qualification_year' => ['nullable', 'integer', 'min:1950', 'max:' . (date('Y') + 1)],
             'email' => ['required', 'email', 'max:160'],
             'phone' => ['required', 'string', 'max:60'],
             'whatsapp' => ['nullable', 'string', 'max:60'],
@@ -70,6 +75,7 @@ class RegistrationController extends Controller
         ], [
             'doc_id' => 'ID or passport copy', 'doc_qualification' => 'qualification', 'doc_company_letter' => 'company letter',
             'doc_prerequisite' => 'prerequisite certificate', 'doc_proof_of_payment' => 'proof of payment', 'choice' => 'course',
+            'id_type' => 'type of identity document', 'id_number' => 'identity document number', 'qualification_level' => 'highest qualification',
         ]);
 
         [$course, $intake] = $this->resolveChoice($data['choice']);
@@ -88,7 +94,9 @@ class RegistrationController extends Controller
 
         $details = [
             'name' => $data['name'], 'email' => $email, 'password' => $data['password'], 'date_of_birth' => $data['date_of_birth'],
-            'nationality' => $data['nationality'], 'phone' => $data['phone'], 'whatsapp' => $data['whatsapp'] ?? null,
+            'nationality' => $data['nationality'], 'id_type' => $data['id_type'], 'id_number' => strtoupper(trim($data['id_number'])),
+            'qualification_level' => $data['qualification_level'], 'qualification_institution' => $data['qualification_institution'] ?? null, 'qualification_year' => $data['qualification_year'] ?? null,
+            'phone' => $data['phone'], 'whatsapp' => $data['whatsapp'] ?? null,
             'address' => $data['address'], 'country' => $data['country'], 'employer' => $data['employer'] ?? null, 'job_title' => $data['job_title'] ?? null,
         ];
 

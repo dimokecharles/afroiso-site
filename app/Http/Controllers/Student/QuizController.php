@@ -127,6 +127,7 @@ class QuizController extends Controller
         $student = $request->user('student');
         abort_unless($student->isEnrolledOn($quiz->course), 403, 'You are not enrolled on this course.');
         abort_unless($quiz->is_published, 404);
+        abort_if(\App\Support\CourseAccess::assessmentLocked($student, $quiz), 403, 'This opens when you have completed the lessons before it.');
 
         return $student;
     }

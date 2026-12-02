@@ -12,17 +12,42 @@ class Course extends Model
     protected $fillable = [
         'title', 'slug', 'code', 'category', 'summary', 'description',
         'fee', 'delivery', 'start_date', 'is_published', 'sort_order',
+        'outcomes', 'requirements', 'faqs', 'is_sequential',
     ];
 
     protected $casts = [
         'start_date' => 'date',
         'is_published' => 'boolean',
+        'is_sequential' => 'boolean',
         'fee' => 'decimal:2',
     ];
 
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true)->orderBy('sort_order')->orderBy('title');
+    }
+
+    /** A list typed one item per line (outcomes, requirements), as an array. A leading "- " is dropped. */
+    public function lines(string $field): array
+    {
+        return array_values(array_filter(array_map(fn ($line) => trim(preg_replace('/^\s*[-*]\s+/', '', $line)), preg_split('/\R/', (string) $this->{$field})), fn ($line) => $line !== ''));
+    }
+
+    /**
+     * The course's questions and answers. They are typed as blocks separated by an empty line:
+     * the first line of a block is the question and the rest is the answer.
+     */
+    public function faqList(): array
+    {
+        $list = [];
+        foreach (preg_split('/\R\s*\R/', trim((string) $this->faqs)) as $block) {
+            $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', $block)), fn ($line) => $line !== ''));
+            if (count($lines) >= 2) {
+                $list[] = ['question' => array_shift($lines), 'answer' => implode("\n", $lines)];
+            }
+        }
+
+        return $list;
     }
 
     public function modules(): HasMany

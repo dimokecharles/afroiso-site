@@ -18,6 +18,12 @@
         @if (session('status'))
             <div class="form-ok" role="status">{{ session('status') }}</div>
         @endif
+        @if ($errors->any())
+            <div class="form-error" role="alert">{{ $errors->first() }}</div>
+        @endif
+        @if ($course->is_sequential && ! ($certificate && $certificate->status === 'valid'))
+            <p class="quiz__left"><i class="fa-solid fa-lock" aria-hidden="true"></i> This course is worked through in order: each lesson opens when you complete the one before it.</p>
+        @endif
         @if ($certificate && $certificate->status === 'valid')
             <div class="result result--pass" role="status">
                 <i class="fa-solid fa-award" aria-hidden="true"></i>
@@ -66,10 +72,10 @@
                 <ol class="outline__lessons">
                     @forelse ($module->lessons as $lesson)
                         <li>
-                            @php $isDone = in_array($lesson->id, $done, true); @endphp
-                            <a href="{{ route('student.lesson', $lesson) }}" @class(['is-done' => $isDone])>
-                                <i class="fa-solid {{ $isDone ? 'fa-circle-check' : ($lesson->video_url ? 'fa-circle-play' : 'fa-file-lines') }}" aria-hidden="true"></i>
-                                <span>{{ $lesson->title }}@if ($isDone) <em class="vh-inline">(completed)</em>@endif</span>
+                            @php $isDone = in_array($lesson->id, $done, true); $isLocked = in_array($lesson->id, $locked, true); @endphp
+                            <a @if (! $isLocked) href="{{ route('student.lesson', $lesson) }}" @else aria-disabled="true" @endif @class(['is-done' => $isDone, 'is-locked' => $isLocked])>
+                                <i class="fa-solid {{ $isLocked ? 'fa-lock' : ($isDone ? 'fa-circle-check' : ($lesson->video_url ? 'fa-circle-play' : 'fa-file-lines')) }}" aria-hidden="true"></i>
+                                <span>{{ $lesson->title }}@if ($isDone) <em class="vh-inline">(completed)</em>@endif @if ($isLocked) <em class="vh-inline">(locked)</em>@endif</span>
                                 @if ($lesson->minutes)
                                     <small>{{ $lesson->minutes }} min</small>
                                 @endif

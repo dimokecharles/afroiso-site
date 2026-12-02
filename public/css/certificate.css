@@ -48,3 +48,4 @@ body { margin: 0; background: #E6EAF1; color: #1E293B; font-family: "Inter", "Pu
     .sheet { width: 297mm; margin: 0; box-shadow: none; }
     .cert { height: 210mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
 }
+.cert__id { font-size: 1.24cqw; margin-bottom: .3cqw; }

@@ -60,6 +60,42 @@
                     </div>
                 </div>
 
+                <div class="form__grid">
+                    <div class="field">
+                        <label for="id_type">Identity document</label>
+                        <select id="id_type" name="id_type" required>
+                            <option value="">Choose</option>
+                            @foreach (\App\Models\Student::ID_TYPES as $key => $label)
+                                <option value="{{ $key }}" @selected(old('id_type') === $key)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="id_number">ID or passport number</label>
+                        <input id="id_number" name="id_number" type="text" maxlength="60" value="{{ old('id_number') }}" autocomplete="off" required>
+                    </div>
+                </div>
+                <p class="reg__hint">The number is printed on your certificate so it can be matched to you. It must match the document you upload below.</p>
+                <div class="field">
+                    <label for="qualification_level">Highest qualification</label>
+                    <select id="qualification_level" name="qualification_level" required>
+                        <option value="">Choose</option>
+                        @foreach (\App\Models\Student::QUALIFICATIONS as $key => $label)
+                            <option value="{{ $key }}" @selected(old('qualification_level') === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form__grid">
+                    <div class="field">
+                        <label for="qualification_institution">Where you studied (optional)</label>
+                        <input id="qualification_institution" name="qualification_institution" type="text" maxlength="160" value="{{ old('qualification_institution') }}">
+                    </div>
+                    <div class="field">
+                        <label for="qualification_year">Year completed (optional)</label>
+                        <input id="qualification_year" name="qualification_year" type="number" min="1950" max="{{ date('Y') + 1 }}" value="{{ old('qualification_year') }}">
+                    </div>
+                </div>
+
                 <h2 class="reg__title"><span>3</span>Contact details</h2>
                 <div class="form__grid">
                     <div class="field">

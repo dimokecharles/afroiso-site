@@ -15,6 +15,18 @@ class Student extends Authenticatable
     protected $fillable = [
         'name', 'email', 'password', 'date_of_birth', 'nationality', 'phone', 'whatsapp',
         'address', 'country', 'employer', 'job_title', 'contact_id', 'notify_email',
+        'id_type', 'id_number', 'qualification_level', 'qualification_institution', 'qualification_year',
+    ];
+
+    public const ID_TYPES = ['national_id' => 'National ID', 'passport' => 'Passport', 'other' => 'Other identity document'];
+
+    public const QUALIFICATIONS = [
+        'secondary' => 'Secondary school (O level, A level or Matric)',
+        'certificate' => 'Certificate or diploma',
+        'bachelor' => "Bachelor's degree",
+        'honours' => 'Honours degree',
+        'masters' => "Master's degree",
+        'doctorate' => 'Doctorate (PhD)',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -40,6 +52,16 @@ class Student extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'customer_email', 'email')->latest();
+    }
+
+    public function idTypeLabel(): string
+    {
+        return self::ID_TYPES[$this->id_type] ?? 'Identity document';
+    }
+
+    public function qualificationLabel(): ?string
+    {
+        return self::QUALIFICATIONS[$this->qualification_level] ?? null;
     }
 
     /** Enrolled means an application for the course that was approved and paid. */
