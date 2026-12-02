@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\Student;
 use App\Http\Controllers\SiteController;
@@ -77,6 +79,12 @@ Route::prefix('student')->name('student.')->group(function () {
     });
 });
 
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe')->middleware('throttle:6,1,newsletter');
+Route::get('/newsletter/unsubscribe/{subscriber:token}', [NewsletterController::class, 'confirm'])->name('newsletter.unsubscribe');
+Route::post('/newsletter/unsubscribe/{subscriber:token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe.confirm')->middleware('throttle:10,1,newsletter-leave');
+
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 Route::post('/contact', [SiteController::class, 'sendEnquiry'])->name('contact.send')->middleware('throttle:5,1');
 Route::get('/{policy}', [SiteController::class, 'policy'])
@@ -127,6 +135,8 @@ Route::prefix('admin')->group(function () {
             Route::put('intakes/{intake}', [Admin\IntakeController::class, 'update'])->name('intakes.update');
             Route::delete('intakes/{intake}', [Admin\IntakeController::class, 'destroy'])->name('intakes.destroy');
             Route::resource('publications', Admin\PublicationController::class)->except('show');
+            Route::resource('posts', Admin\PostController::class)->except('show');
+            Route::resource('testimonials', Admin\TestimonialController::class)->except('show');
             Route::resource('certificates', Admin\CertificateController::class)->except('show');
             Route::get('certificates/{certificate}/qr', [Admin\CertificateController::class, 'qr'])->name('certificates.qr');
             Route::get('texts', [Admin\TextController::class, 'index'])->name('texts.index');
@@ -159,6 +169,9 @@ Route::prefix('admin')->group(function () {
         });
         Route::middleware('area:contacts')->group(function () {
             Route::resource('contacts', Admin\ContactController::class)->except('destroy');
+            Route::get('subscribers', [Admin\SubscriberController::class, 'index'])->name('subscribers.index');
+            Route::get('subscribers/export', [Admin\SubscriberController::class, 'export'])->name('subscribers.export');
+            Route::delete('subscribers/{subscriber}', [Admin\SubscriberController::class, 'destroy'])->name('subscribers.destroy');
         });
         Route::middleware('area:enrolments')->group(function () {
             Route::get('enrolments', [Admin\EnrolmentController::class, 'index'])->name('enrolments.index');

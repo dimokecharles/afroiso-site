@@ -167,6 +167,53 @@
 </section>
 @endif
 
+@if ($testimonials->isNotEmpty())
+<section class="section section--tint">
+    <div class="container">
+        <div class="section__head section__head--center">
+            <div class="eyebrow">Testimonials</div>
+            <h2>What our clients and learners say</h2>
+        </div>
+        <div class="voices">
+            @foreach ($testimonials as $testimonial)
+                <figure class="voice">
+                    <i class="fa-solid fa-quote-left voice__mark" aria-hidden="true"></i>
+                    <blockquote>{{ $testimonial->quote }}</blockquote>
+                    <figcaption>
+                        @if ($testimonial->photo_path)
+                            <img class="voice__photo" src="{{ asset($testimonial->photo_path) }}" alt="" loading="lazy">
+                        @else
+                            <span class="voice__photo voice__photo--initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($testimonial->name, 0, 1)) }}</span>
+                        @endif
+                        <div>
+                            <strong>{{ $testimonial->name }}</strong>
+                            @if ($testimonial->role)
+                                <span>{{ $testimonial->role }}</span>
+                            @endif
+                        </div>
+                    </figcaption>
+                </figure>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+@if ($posts->isNotEmpty())
+<section class="section">
+    <div class="container">
+        <div class="section__head section__head--row">
+            <div>
+                <div class="eyebrow">Blog</div>
+                <h2>Latest articles</h2>
+            </div>
+            <a class="text-link" href="{{ route('blog.index') }}">Read all articles</a>
+        </div>
+        @include('blog._cards', ['posts' => $posts])
+    </div>
+</section>
+@endif
+
 <section class="verify-band">
     <div class="container verify-band__inner">
         <div>

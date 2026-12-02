@@ -17,6 +17,7 @@
         ],
         'Customers' => [
             ['Contacts', 'admin.contacts.index', 'admin.contacts.*', 'fa-address-book', 'contacts'],
+            ['Newsletter list', 'admin.subscribers.index', 'admin.subscribers.*', 'fa-envelopes-bulk', 'contacts'],
             ['Message box', 'admin.messages.index', 'admin.messages.*', 'fa-envelope-open-text', 'enquiries'],
             ['Enquiries and leads', 'admin.enquiries.index', 'admin.enquiries.*', 'fa-inbox', 'enquiries'],
             ['Student applications', 'admin.applications.index', 'admin.applications.*', 'fa-file-signature', 'applications'],
@@ -33,6 +34,8 @@
         'Content' => [
             ['Courses', 'admin.courses.index', 'admin.courses.*', 'fa-graduation-cap', 'content'],
             ['Publications', 'admin.publications.index', 'admin.publications.*', 'fa-book-open', 'content'],
+            ['Blog', 'admin.posts.index', 'admin.posts.*', 'fa-newspaper', 'content'],
+            ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'fa-quote-left', 'content'],
             ['Certificates', 'admin.certificates.index', 'admin.certificates.*', 'fa-award', 'content'],
             ['Website text', 'admin.texts.index', 'admin.texts.*', 'fa-pen-to-square', 'content'],
         ],

@@ -7,10 +7,13 @@ use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enquiry;
 use App\Models\Intake;
+use App\Models\Post;
 use App\Models\Publication;
+use App\Models\Testimonial;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class SiteController extends Controller
 {
@@ -30,6 +33,8 @@ class SiteController extends Controller
             'cards' => $courses->whereNotNull('code'),
             'courses' => $courses,
             'publications' => Publication::published()->get(),
+            'testimonials' => Testimonial::published()->limit(6)->get(),
+            'posts' => Post::published()->limit(3)->get(),
         ]);
     }
 
@@ -43,10 +48,21 @@ class SiteController extends Controller
         return view('pages.consulting');
     }
 
-    public function courses()
+    public function courses(Request $request)
     {
         Intake::refreshStartDates();
-        return view('courses.index', ['courses' => Course::published()->get()]);
+        $courses = Course::published()->get();
+
+        // The categories typed on the courses, as filter buttons. The address carries a short form, for example ?category=quality-management.
+        $categories = $courses->pluck('category')->filter()->unique()->sort()->mapWithKeys(fn ($name) => [Str::slug($name) => $name])->all();
+        $chosen = (string) $request->query('category', '');
+        if (isset($categories[$chosen])) {
+            $courses = $courses->filter(fn ($course) => $course->category && Str::slug($course->category) === $chosen)->values();
+        } else {
+            $chosen = '';
+        }
+
+        return view('courses.index', ['courses' => $courses, 'categories' => $categories, 'chosen' => $chosen]);
     }
 
     public function course(Course $course)
@@ -141,6 +157,14 @@ class SiteController extends Controller
             ['loc' => route('contact'), 'priority' => '0.7'],
             ['loc' => route('verify'), 'priority' => '0.4'],
         ];
+
+        $posts = Post::published()->get();
+        if ($posts->isNotEmpty()) {
+            $pages[] = ['loc' => route('blog.index'), 'priority' => '0.6'];
+        }
+        foreach ($posts as $post) {
+            $pages[] = ['loc' => route('blog.show', $post), 'priority' => '0.6', 'lastmod' => optional($post->updated_at)->toDateString()];
+        }
 
         foreach (Course::published()->get() as $course) {
             $pages[] = [

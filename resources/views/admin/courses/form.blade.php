@@ -31,9 +31,14 @@
                 <small>For example ISO 9001:2026. Leave empty to keep the course off the homepage cards.</small>
             </div>
             <div class="field">
-                <label for="category">Line under the heading</label>
-                <input id="category" name="category" type="text" value="{{ old('category', $course->category) }}">
-                <small>For example Quality management.</small>
+                <label for="category">Category</label>
+                <input id="category" name="category" type="text" list="category-list" value="{{ old('category', $course->category) }}">
+                <datalist id="category-list">
+                    @foreach (\App\Models\Course::whereNotNull('category')->distinct()->orderBy('category')->pluck('category') as $name)
+                        <option value="{{ $name }}"></option>
+                    @endforeach
+                </datalist>
+                <small>For example Quality management. It shows under the heading, and visitors can filter the courses page by it. Type it the same way on every course in the category.</small>
             </div>
         </div>
         <div class="field">

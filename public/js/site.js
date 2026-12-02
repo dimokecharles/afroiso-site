@@ -129,6 +129,51 @@
     check();
 })();
 
+/* Cookie notice. The visitor's choice ("all" or "necessary") is kept in this browser. With "necessary",
+   Google Translate is not loaded; picking a language then brings the notice back to ask first. */
+window.afroisoCookies = (function () {
+    var KEY = 'afroiso_cookies';
+    var banner = document.getElementById('cookie-banner');
+    var waiting = null;
+    var api = { get: get, ask: ask, onNecessary: null };
+
+    function get() {
+        try { return window.localStorage.getItem(KEY); } catch (error) { return null; }
+    }
+    function set(value) {
+        try { window.localStorage.setItem(KEY, value); } catch (error) { /* private browsing: ask again next time */ }
+    }
+    function show(withNote) {
+        var note = banner.querySelector('[data-cookie-note]');
+        if (note) note.hidden = !withNote;
+        banner.hidden = false;
+    }
+    function ask(then) {
+        if (!banner) { then(); return; }
+        waiting = then;
+        show(true);
+        var accept = banner.querySelector('[data-cookie="all"]');
+        if (accept) accept.focus();
+    }
+
+    if (banner) {
+        banner.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-cookie]');
+            if (!button) return;
+            var choice = button.getAttribute('data-cookie');
+            var then = waiting;
+            waiting = null;
+            set(choice);
+            banner.hidden = true;
+            if (choice === 'all' && then) then();
+            if (choice === 'necessary' && api.onNecessary) api.onNecessary();
+        });
+        if (!get()) show(false);
+    }
+
+    return api;
+})();
+
 /* Language switcher. English is the site's own text. For the other languages the choice is stored in the
    "googtrans" cookie and Google Translate (loaded only then) translates the page in the browser. */
 (function () {
@@ -152,6 +197,7 @@
     }
 
     var lang = current();
+    var cookies = window.afroisoCookies;
     var toggle = document.querySelector('.lang__toggle');
     var menu = document.getElementById('lang-menu');
     var label = document.querySelector('[data-lang-current]');
@@ -179,9 +225,22 @@
         buttons[i].addEventListener('click', function () {
             var chosen = this.getAttribute('data-lang');
             if (chosen === current()) return;
-            store(chosen);
-            location.reload();
+            var change = function () { store(chosen); location.reload(); };
+            // Another language needs Google's cookie: ask first unless the visitor already accepted.
+            if (chosen !== 'en' && cookies && cookies.get() !== 'all') {
+                if (toggle && menu) openMenu(false);
+                cookies.ask(change);
+                return;
+            }
+            change();
         });
+    }
+
+    // "Necessary only" while a translation is on: go back to English and remove Google's cookie.
+    if (cookies) {
+        cookies.onNecessary = function () {
+            if (current() !== 'en') { store('en'); location.reload(); }
+        };
     }
 
     if (lang === 'en') return;

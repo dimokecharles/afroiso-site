@@ -10,6 +10,8 @@
         $fullTitle = $pageTitle !== ''
             ? $pageTitle . ' | ' . config('afroiso.name')
             : config('afroiso.name') . ' | ISO Training, Consulting and Publications in Harare';
+        // The blog is linked in the menu once it has an article.
+        $hasPosts = \App\Models\Post::published()->exists();
     @endphp
     <title>{{ $fullTitle }}</title>
     <meta name="description" content="@yield('description', 'AfroISO Institute & Consultants in Harare, Zimbabwe: e-learning courses in ISO 9001, ISO 14001, ISO 45001, ISO/IEC 27001 and food safety, internal auditor training, ISO consulting, books and magazines.')">
@@ -122,6 +124,9 @@
             <a href="{{ route('courses.index') }}" @class(['is-active' => request()->routeIs('courses.*')])>Training courses</a>
             <a href="{{ route('consulting') }}" @class(['is-active' => request()->routeIs('consulting')])>Consulting</a>
             <a href="{{ route('publications') }}" @class(['is-active' => request()->routeIs('publications')])>Publications</a>
+            @if ($hasPosts)
+                <a href="{{ route('blog.index') }}" @class(['is-active' => request()->routeIs('blog.*')])>Blog</a>
+            @endif
             <a href="{{ route('verify') }}" @class(['is-active' => request()->routeIs('verify')])>Verify a certificate</a>
             <a href="{{ route('contact') }}" class="nav__cta">Contact us</a>
         </nav>
@@ -145,6 +150,9 @@
                 <a href="{{ route('consulting') }}">Consulting</a>
                 <a href="{{ route('courses.index') }}">Training calendar</a>
                 <a href="{{ route('publications') }}">Publications</a>
+                @if ($hasPosts)
+                    <a href="{{ route('blog.index') }}">Blog</a>
+                @endif
                 <a href="{{ route('verify') }}">Verify a certificate</a>
             </div>
             <div class="footer__col">
@@ -165,6 +173,28 @@
                 <a class="footer__contact" href="mailto:{{ config('afroiso.email') }}"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>{{ config('afroiso.email') }}</span></a>
                 <div class="footer__contact"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>{{ config('afroiso.address') }}</span></div>
             </div>
+        </div>
+
+        <div class="footer__news" id="newsletter">
+            <div>
+                <div class="footer__heading">AfroISO news by email</div>
+                <p>New course dates, articles and publications. You can unsubscribe at any time.</p>
+            </div>
+            <form method="post" action="{{ route('newsletter.subscribe') }}">
+                @csrf
+                <div class="hp" aria-hidden="true">
+                    <label for="nl-website">Leave this field empty</label>
+                    <input id="nl-website" name="website" type="text" tabindex="-1" autocomplete="off">
+                </div>
+                <label class="sr-only" for="nl-email">Your email address</label>
+                <input id="nl-email" name="email" type="email" maxlength="160" placeholder="Your email address" autocomplete="email" value="{{ $errors->newsletter->any() ? old('email') : '' }}" required>
+                <button class="btn btn--accent btn--cut" type="submit">Subscribe</button>
+                @if (session('subscribed'))
+                    <div class="footer__news-msg" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Thank you. You are on the list.</div>
+                @elseif ($errors->newsletter->any())
+                    <div class="footer__news-msg" role="alert">{{ $errors->newsletter->first('email') }}</div>
+                @endif
+            </form>
         </div>
 
         @php
@@ -247,6 +277,16 @@
     </button>
 </div>
 @endif
+
+{{-- Cookie notice: shown until the visitor chooses. The choice is kept in the browser (see js/site.js). --}}
+<div class="cookie" id="cookie-banner" role="region" aria-label="Cookies" hidden>
+    <p><strong>Cookies on this website.</strong> We use the cookies the website needs to work, such as keeping you signed in. If you choose another language, Google Translate also sets a cookie. <a href="{{ route('policy', 'privacy-policy') }}">Privacy policy</a></p>
+    <p class="cookie__note" data-cookie-note hidden>Translating the page needs the Google Translate cookie. Choose "Accept all" to continue.</p>
+    <div class="cookie__actions">
+        <button class="btn btn--accent btn--cut" type="button" data-cookie="all">Accept all</button>
+        <button class="btn btn--outline btn--cut" type="button" data-cookie="necessary">Necessary only</button>
+    </div>
+</div>
 
 <div id="google_translate_element" aria-hidden="true"></div>
 <script src="{{ asset('js/site.js') }}" defer></script>

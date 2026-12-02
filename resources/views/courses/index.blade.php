@@ -12,6 +12,14 @@
 </section>
 <section class="section">
     <div class="container">
+        @if (count($categories) > 1)
+            <nav class="chips" aria-label="Show courses by category">
+                <a @class(['chip', 'is-active' => $chosen === '']) href="{{ route('courses.index') }}" @if ($chosen === '') aria-current="true" @endif>All courses</a>
+                @foreach ($categories as $key => $name)
+                    <a @class(['chip', 'is-active' => $chosen === $key]) href="{{ route('courses.index', ['category' => $key]) }}" @if ($chosen === $key) aria-current="true" @endif>{{ $name }}</a>
+                @endforeach
+            </nav>
+        @endif
         @include('courses._intake', ['courses' => $courses])
     </div>
 </section>
