@@ -42,6 +42,11 @@
                 <input id="max_attempts" name="max_attempts" type="number" min="1" max="50" value="{{ old('max_attempts', $quiz->max_attempts) }}" placeholder="No limit">
                 <small>Leave empty for no limit.</small>
             </div>
+            <div class="field">
+                <label for="time_limit">Time limit (minutes)</label>
+                <input id="time_limit" name="time_limit" type="number" min="1" max="600" value="{{ old('time_limit', $quiz->time_limit) }}" placeholder="No limit">
+                <small>The clock starts when the student presses Start and cannot be paused.</small>
+            </div>
         </div>
         <div class="field">
             <label for="instructions">Instructions for students (optional)</label>
@@ -55,7 +60,7 @@
 </div>
 @if ($quiz->exists)
     <div class="panel">
-        <h2>Questions ({{ $quiz->questions->count() }})</h2>
+        <h2>Questions ({{ $quiz->questions->count() }}), {{ $quiz->questions->sum('marks') }} {{ $quiz->questions->sum('marks') === 1 ? 'mark' : 'marks' }} in total</h2>
         @forelse ($quiz->questions as $question)
             <div class="question">
                 <div class="question__head">
@@ -68,10 +73,15 @@
                         </form>
                     </span>
                 </div>
+                <p class="muted">{{ $question->typeLabel() }}, {{ $question->marks }} {{ $question->marks === 1 ? 'mark' : 'marks' }}</p>
                 <ul>
-                    @foreach ($question->options as $option)
-                        <li @class(['is-correct' => $option->is_correct])><i class="fa-solid {{ $option->is_correct ? 'fa-circle-check' : 'fa-circle' }}" aria-hidden="true"></i>{{ $option->text }}@if ($option->is_correct) <span class="tag tag--ok">Correct</span>@endif</li>
-                    @endforeach
+                    @if ($question->type === 'blank')
+                        <li class="is-correct"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Accepted: {{ implode(' or ', $question->acceptedAnswers()) }}</li>
+                    @else
+                        @foreach ($question->options as $option)
+                            <li @class(['is-correct' => $option->is_correct])><i class="fa-solid {{ $option->is_correct ? 'fa-circle-check' : 'fa-circle' }}" aria-hidden="true"></i>{{ $option->text }}@if ($option->is_correct) <span class="tag tag--ok">Correct</span>@endif</li>
+                        @endforeach
+                    @endif
                 </ul>
             </div>
         @empty

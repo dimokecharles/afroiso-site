@@ -50,6 +50,7 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::post('/assignments/{assignment}', [Student\AssignmentController::class, 'submit'])->name('assignment.submit')->middleware('throttle:10,1,assignment');
         Route::get('/submissions/{submission}/file', [Student\AssignmentController::class, 'file'])->name('submission.file');
         Route::get('/quizzes/{quiz}', [Student\QuizController::class, 'show'])->name('quiz');
+        Route::post('/quizzes/{quiz}/start', [Student\QuizController::class, 'start'])->name('quiz.start');
         Route::post('/quizzes/{quiz}', [Student\QuizController::class, 'submit'])->name('quiz.submit')->middleware('throttle:20,1,quiz');
         Route::get('/quiz-results/{attempt}', [Student\QuizController::class, 'result'])->name('quiz.result');
         Route::get('/certificates/{certificate}', [Student\PortalController::class, 'certificate'])->name('certificate');
@@ -152,6 +153,7 @@ Route::prefix('admin')->group(function () {
             Route::get('learning', [Admin\LearningController::class, 'index'])->name('learning.index');
             Route::get('courses/{course}/progress', [Admin\ProgressController::class, 'index'])->name('progress.index');
             Route::get('quizzes/{quiz}/results', [Admin\QuizController::class, 'results'])->name('quizzes.results');
+            Route::get('quiz-attempts/{attempt}', [Admin\QuizController::class, 'attempt'])->name('quizzes.attempt');
         });
         Route::middleware('area:consulting')->group(function () {
             Route::resource('projects', Admin\ProjectController::class)->except('destroy');

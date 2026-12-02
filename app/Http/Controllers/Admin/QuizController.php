@@ -92,6 +92,8 @@ class QuizController extends Controller
     {
         $rows = $quiz->attempts()->with('student')->latest()->get()->groupBy('student_id')->map(fn ($attempts) => [
             'student' => $attempts->first()->student,
+            'latest' => $attempts->first(),
+            'bestAttempt' => $attempts->sortByDesc('percent')->first(),
             'attempts' => $attempts->count(),
             'best' => $attempts->max('percent'),
             'passed' => $attempts->contains('passed', true),
@@ -109,32 +111,74 @@ class QuizController extends Controller
             'instructions' => ['nullable', 'string', 'max:5000'],
             'pass_mark' => ['required', 'integer', 'min:1', 'max:100'],
             'max_attempts' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'time_limit' => ['nullable', 'integer', 'min:1', 'max:600'],
         ]);
 
         return $data + ['is_published' => $request->boolean('is_published')];
     }
 
-    /** A question needs its text, at least two answers, and one of them marked as correct. */
+    /**
+     * A question needs its text, its marks and its answers:
+     *  - multiple choice: at least two answers, one of them marked as correct;
+     *  - true or false: which of the two is correct;
+     *  - fill in the blank: at least one accepted answer.
+     */
     private function questionData(Request $request): array
     {
         $data = $request->validate([
+            'type' => ['nullable', 'in:' . implode(',', array_keys(Question::TYPES))],
             'text' => ['required', 'string', 'max:3000'],
+            'marks' => ['nullable', 'integer', 'min:1', 'max:100'],
             'explanation' => ['nullable', 'string', 'max:3000'],
-            'options' => ['required', 'array', 'max:6'],
+            'options' => ['nullable', 'array', 'max:6'],
             'options.*' => ['nullable', 'string', 'max:1000'],
-            'correct' => ['required', 'integer', 'min:0', 'max:5'],
-        ], ['correct.required' => 'Choose which answer is the correct one.']);
+            'correct' => ['nullable', 'integer', 'min:0', 'max:5'],
+            'truth' => ['nullable', 'in:true,false'],
+            'accepted' => ['nullable', 'string', 'max:1000'],
+        ]);
 
+        $fail = fn (string $field, string $message) => abort(back()->withInput()->withErrors([$field => $message]));
+        $data['type'] = $data['type'] ?? 'choice';
+        $question = ['type' => $data['type'], 'text' => $data['text'], 'marks' => (int) ($data['marks'] ?? 1), 'explanation' => $data['explanation'] ?? null, 'accepted' => null];
         $options = [];
-        foreach ($data['options'] as $index => $text) {
-            if (trim((string) $text) !== '') {
-                $options[] = ['text' => trim($text), 'is_correct' => (int) $index === (int) $data['correct'], 'position' => count($options) + 1];
+
+        if ($data['type'] === 'truefalse') {
+            if (! isset($data['truth'])) {
+                $fail('truth', 'Choose whether the statement is true or false.');
+            }
+            $options = [
+                ['text' => 'True', 'is_correct' => $data['truth'] === 'true', 'position' => 1],
+                ['text' => 'False', 'is_correct' => $data['truth'] === 'false', 'position' => 2],
+            ];
+        } elseif ($data['type'] === 'blank') {
+            $accepted = array_values(array_filter(array_map('trim', explode('|', (string) ($data['accepted'] ?? ''))), fn ($answer) => $answer !== ''));
+            if ($accepted === []) {
+                $fail('accepted', 'Give at least one accepted answer.');
+            }
+            $question['accepted'] = implode('|', $accepted);
+        } else {
+            foreach ($data['options'] ?? [] as $index => $text) {
+                if (trim((string) $text) !== '') {
+                    $options[] = ['text' => trim($text), 'is_correct' => isset($data['correct']) && (int) $index === (int) $data['correct'], 'position' => count($options) + 1];
+                }
+            }
+            if (count($options) < 2) {
+                $fail('options', 'Give at least two answers.');
+            }
+            if (! isset($data['correct'])) {
+                $fail('correct', 'Choose which answer is the correct one.');
+            }
+            if (collect($options)->where('is_correct', true)->isEmpty()) {
+                $fail('correct', 'The answer marked as correct is empty. Choose a filled-in answer.');
             }
         }
 
-        abort_if(count($options) < 2, back()->withInput()->withErrors(['options' => 'Give at least two answers.']));
-        abort_if(collect($options)->where('is_correct', true)->isEmpty(), back()->withInput()->withErrors(['correct' => 'The answer marked as correct is empty. Choose a filled-in answer.']));
+        return [$question, $options];
+    }
 
-        return [['text' => $data['text'], 'explanation' => $data['explanation'] ?? null], $options];
+    /** One attempt with the student's answers, for staff. */
+    public function attempt(\App\Models\QuizAttempt $attempt)
+    {
+        return view('admin.quizzes.attempt', ['attempt' => $attempt->load('student'), 'quiz' => $attempt->quiz->load('questions.options')]);
     }
 }

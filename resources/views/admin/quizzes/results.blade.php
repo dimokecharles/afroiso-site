@@ -17,7 +17,7 @@
 <div class="panel">
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Student</th><th>Email</th><th>Best mark</th><th>Result</th><th>Attempts</th><th>Last attempt</th></tr></thead>
+            <thead><tr><th>Student</th><th>Email</th><th>Best mark</th><th>Result</th><th>Attempts</th><th>Last attempt</th><th><span class="vh">Actions</span></th></tr></thead>
             <tbody>
                 @forelse ($rows as $row)
                     <tr>
@@ -27,9 +27,10 @@
                         <td><span @class(['tag', 'tag--ok' => $row['passed'], 'tag--bad' => ! $row['passed']])><i class="fa-solid {{ $row['passed'] ? 'fa-check' : 'fa-xmark' }}" aria-hidden="true"></i> {{ $row['passed'] ? 'Passed' : 'Not passed' }}</span></td>
                         <td>{{ $row['attempts'] }}{{ $quiz->max_attempts ? ' of ' . $quiz->max_attempts : '' }}</td>
                         <td>{{ $row['last']->format('j M Y, H:i') }}</td>
+                        <td class="actions"><a href="{{ route('admin.quizzes.attempt', $row['bestAttempt']) }}">Best answers</a> <a href="{{ route('admin.quizzes.attempt', $row['latest']) }}">Latest answers</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="6">No student has taken this quiz yet.</td></tr>
+                    <tr><td colspan="7">No student has taken this quiz yet.</td></tr>
                 @endforelse
             </tbody>
         </table>
