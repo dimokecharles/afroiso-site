@@ -1,10 +1,8 @@
-<!doctype html>
-<html lang="en">
-<body style="font-family: Arial, sans-serif; color: #1B2333; line-height: 1.5">
-    <h2 style="color: #0F1E45">Reset your student portal password</h2>
+@extends('emails.layout')
+
+@section('content')
+    @include('emails._heading', ['text' => 'Reset your student portal password'])
     <p>Dear {{ $student->name }}, we received a request to reset the password for your {{ config('afroiso.name') }} student portal account.</p>
-    <p><a href="{{ $url }}">Choose a new password</a></p>
+    @include('emails._button', ['url' => $url, 'label' => 'Choose a new password'])
     <p>This link works once and expires in 30 minutes. If you did not ask for it, you can ignore this email and your password stays the same.</p>
-    <p style="color: #4A5568; font-size: 13px">{{ config('afroiso.name') }}, {{ config('afroiso.address') }}. Questions: {{ config('afroiso.email') }}</p>
-</body>
-</html>
+@endsection
