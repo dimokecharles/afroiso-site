@@ -65,6 +65,11 @@ class Course extends Model
         return $this->belongsToMany(User::class, 'course_facilitator');
     }
 
+    public function teamPackages(): HasMany
+    {
+        return $this->hasMany(TeamPackage::class)->where('is_active', true)->orderBy('seats');
+    }
+
     public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class)->orderBy('id');

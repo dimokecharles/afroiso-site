@@ -36,7 +36,7 @@ class Application extends Model
         'proof_of_payment' => 'Proof of payment',
     ];
 
-    protected $fillable = ['student_id', 'course_id', 'intake_id', 'is_sponsored', 'status', 'review_note', 'reviewed_by', 'reviewed_at', 'accepted_terms_at', 'order_id'];
+    protected $fillable = ['student_id', 'course_id', 'intake_id', 'is_sponsored', 'status', 'review_note', 'reviewed_by', 'reviewed_at', 'accepted_terms_at', 'order_id', 'team_seat_id'];
 
     protected $hidden = ['verify_code'];
 
@@ -68,6 +68,12 @@ class Application extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    /** The team seat this registration uses, when a company has already paid for the place. */
+    public function teamSeat(): BelongsTo
+    {
+        return $this->belongsTo(TeamSeat::class);
     }
 
     public function reviewer(): BelongsTo
@@ -130,7 +136,8 @@ class Application extends Model
     public function missingDocuments(): array
     {
         $required = ['id', 'qualification'];
-        if ($this->is_sponsored) {
+        // A team seat is already paid for, so no company letter is needed.
+        if ($this->is_sponsored && ! $this->team_seat_id) {
             $required[] = 'company_letter';
         }
 

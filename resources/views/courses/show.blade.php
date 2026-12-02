@@ -137,6 +137,16 @@
             @else
                 <a class="btn btn--primary" href="{{ route('contact', ['subject' => 'Enrol: ' . $course->title, 'interest' => 'A training course']) }}">Enrol on this course</a>
             @endif
+            @if ($course->teamPackages->isNotEmpty())
+                <div class="facts__intakes">
+                    <h2>Training a team?</h2>
+                    <ul>
+                        @foreach ($course->teamPackages as $package)
+                            <li><i class="fa-solid fa-people-group" aria-hidden="true"></i><a href="{{ route('team.buy', $package) }}">{{ $package->title }}: {{ $package->seats }} seats for {{ $package->priceLabel() }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         </aside>
     </div>
 </section>

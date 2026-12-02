@@ -28,7 +28,7 @@
                 <div><dt>Course</dt><dd>{{ $application->course?->title }}</dd></div>
                 <div><dt>Intake</dt><dd>{{ $application->intake ? $application->intake->label() : 'No intake chosen' }}</dd></div>
                 <div><dt>Fee</dt><dd>{{ $application->fee() !== null ? 'US$' . number_format((float) $application->fee(), 2) : 'Not set' }}</dd></div>
-                <div><dt>Paying</dt><dd>{{ $application->is_sponsored ? 'Company: ' . $student->employer : 'The student' }}</dd></div>
+                <div><dt>Paying</dt><dd>@if ($application->team_seat_id)Already paid with a team package{{ $application->teamSeat?->purchase?->order ? ' (' . $application->teamSeat->purchase->order->organisation . ', ' . $application->teamSeat->purchase->order->reference . ')' : '' }}. Approving enrols the student straight away.@else{{ $application->is_sponsored ? 'Company: ' . $student->employer : 'The student' }}@endif</dd></div>
                 @if ($application->order)
                     <div><dt>Invoice</dt><dd>
                         @if (auth()->user()->canAccess('payments'))
@@ -97,7 +97,11 @@
                         <small>Needed when you ask for more: say exactly what to send. Optional when you decline. Not used when you approve.</small>
                     </div>
                     <div class="form__actions">
-                        <button class="btn" type="submit" name="action" value="approve" onclick="return confirm('Approve this application? An invoice is raised and the pay link is emailed to the student.')">Approve and send invoice</button>
+                        @if ($application->team_seat_id)
+                            <button class="btn" type="submit" name="action" value="approve" onclick="return confirm('Approve this application? The place is already paid for, so the student is enrolled straight away.')">Approve and enrol</button>
+                        @else
+                            <button class="btn" type="submit" name="action" value="approve" onclick="return confirm('Approve this application? An invoice is raised and the pay link is emailed to the student.')">Approve and send invoice</button>
+                        @endif
                         <button class="btn btn--plain" type="submit" name="action" value="needs-info">Ask for more</button>
                         <button class="btn btn--plain" type="submit" name="action" value="reject" onclick="return confirm('Decline this application? The student is told by email.')">Decline</button>
                     </div>

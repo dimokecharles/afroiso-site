@@ -28,6 +28,10 @@
             @else
             <form method="post" action="{{ route('register.store') }}" class="form reg" enctype="multipart/form-data">
                 @csrf
+                @if (! empty($seat))
+                    <input type="hidden" name="seat" value="{{ $seat->token }}">
+                    <div class="form-ok" role="status"><strong>{{ $seat->purchase->order?->organisation ?: 'Your organisation' }} has paid for your place.</strong> Complete this form and upload your documents. There is nothing for you to pay.</div>
+                @endif
                 <div class="hp" aria-hidden="true">
                     <label for="website">Leave this field empty</label>
                     <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -121,10 +125,12 @@
                 </div>
 
                 <h2 class="reg__title"><span>4</span>Employer</h2>
-                <label class="agree">
-                    <input type="checkbox" name="is_sponsored" value="1" @checked(old('is_sponsored'))>
-                    <span>A company is paying for my course.</span>
-                </label>
+                @if (empty($seat))
+                    <label class="agree">
+                        <input type="checkbox" name="is_sponsored" value="1" @checked(old('is_sponsored'))>
+                        <span>A company is paying for my course.</span>
+                    </label>
+                @endif
                 <div class="form__grid">
                     <div class="field">
                         <label for="employer">Employer (required if a company is paying)</label>
@@ -139,6 +145,7 @@
                 <h2 class="reg__title"><span>5</span>Documents</h2>
                 <p class="reg__hint">Upload each document as a PDF or a clear photo (JPG or PNG), up to 4 MB each.</p>
                 @foreach (\App\Models\Application::DOCUMENTS as $kind => $label)
+                    @continue(! empty($seat) && in_array($kind, ['company_letter', 'proof_of_payment']))
                     <div class="field field--file">
                         <label for="doc_{{ $kind }}">{{ $label }}
                             @if (in_array($kind, ['id', 'qualification']))

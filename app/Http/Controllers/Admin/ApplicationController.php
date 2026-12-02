@@ -45,6 +45,15 @@ class ApplicationController extends Controller
         abort_unless($application->isOpen(), 422);
         $review = ['review_note' => $data['review_note'] ?? null, 'reviewed_by' => $request->user()->id, 'reviewed_at' => now()];
 
+        if ($data['action'] === 'approve' && $application->team_seat_id) {
+            // The place was paid for with a team package, so the student is enrolled straight away.
+            $application->update($review + ['status' => 'enrolled', 'order_id' => $application->teamSeat?->purchase?->order_id]);
+            $application->student->activate();
+            $sent = $this->send($application, 'welcome');
+
+            return back()->with('status', 'Application approved. The place is covered by a team package, so the student is enrolled and their portal account is open.' . $this->emailNote($sent, 'A welcome email was sent.'));
+        }
+
         if ($data['action'] === 'approve') {
             $fee = $application->fee();
             if ($fee === null) {

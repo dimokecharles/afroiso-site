@@ -38,6 +38,7 @@ class Coupon extends Model
             ! $this->is_active => 'This coupon code is not active.',
             $this->expires_on && $this->expires_on->endOfDay()->isPast() => 'This coupon code has expired.',
             $order->type === 'invoice' => 'Coupon codes cannot be used on consulting invoices.',
+            $order->type === 'team' => 'Coupon codes cannot be used on team packages.',
             $this->course_id && $this->course_id !== $order->course_id => 'This coupon code is for a different course.',
             $this->max_uses !== null && $this->uses($order) >= $this->max_uses => 'This coupon code has been used the maximum number of times.',
             default => null,

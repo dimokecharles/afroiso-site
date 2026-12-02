@@ -37,7 +37,10 @@
                     <div><dt>Paid on</dt><dd>{{ $order->paid_at?->format('j F Y, H:i') }}</dd></div>
                 </dl>
             </div>
-            @if ($order->type === 'enrolment')
+            @if ($order->type === 'team' && $order->teamPurchase)
+                <p class="pay-note">Your team package is ready. Give each seat to a member of your team from your private team page. We also emailed you this link.</p>
+                <p><a class="btn btn--accent btn--cut" href="{{ $order->teamPurchase->manageUrl() }}">Open my team page<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+            @elseif ($order->type === 'enrolment')
                 <p class="pay-note">Your place on the course is confirmed. Our office will send you the joining details before the start date.</p>
             @elseif ($order->type === 'publication')
                 <p class="pay-note">Our office will send your publication to {{ $order->customer_email }}.</p>
@@ -80,7 +83,7 @@
                     <div class="pay-card__total"><dt>Amount to pay</dt><dd>{{ $order->amountLabel() }}</dd></div>
                 </dl>
 
-                @if ($order->type !== 'invoice')
+                @if (! in_array($order->type, ['invoice', 'team'], true))
                     <form method="post" action="{{ route('pay.coupon', ['order' => $order->token]) }}" class="pay-coupon">
                         @csrf
                         @if ($order->coupon_code)

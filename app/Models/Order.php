@@ -12,13 +12,13 @@ use Illuminate\Support\Str;
  */
 class Order extends Model
 {
-    public const TYPES = ['enrolment' => 'Course enrolment', 'publication' => 'Publication order', 'invoice' => 'Consulting invoice'];
+    public const TYPES = ['enrolment' => 'Course enrolment', 'publication' => 'Publication order', 'invoice' => 'Consulting invoice', 'team' => 'Team package'];
 
     public const STATUSES = ['pending' => 'Awaiting payment', 'paid' => 'Paid', 'failed' => 'Payment failed', 'cancelled' => 'Cancelled', 'refunded' => 'Refunded'];
 
     protected $fillable = [
         'type', 'course_id', 'publication_id', 'description', 'customer_name', 'customer_email', 'customer_phone',
-        'organisation', 'amount', 'currency', 'status', 'gateway', 'gateway_reference', 'paid_at', 'refunded_at', 'fulfilled_at', 'coupon_code', 'discount', 'proof_path', 'proof_name', 'proof_uploaded_at', 'notes', 'contact_id', 'project_id', 'intake_id',
+        'organisation', 'amount', 'currency', 'status', 'gateway', 'gateway_reference', 'paid_at', 'refunded_at', 'fulfilled_at', 'coupon_code', 'discount', 'proof_path', 'proof_name', 'proof_uploaded_at', 'team_package_id', 'notes', 'contact_id', 'project_id', 'intake_id',
     ];
 
     protected $casts = [
@@ -54,6 +54,11 @@ class Order extends Model
         return $this->belongsTo(Publication::class);
     }
 
+    public function teamPurchase(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(TeamPurchase::class);
+    }
+
     public function intake(): BelongsTo
     {
         return $this->belongsTo(Intake::class);
@@ -82,6 +87,25 @@ class Order extends Model
     public function markPaid(string $gateway, ?string $gatewayReference = null): void
     {
         $this->update(['status' => 'paid', 'gateway' => $gateway, 'gateway_reference' => $gatewayReference, 'paid_at' => now()]);
+
+        // A paid team package becomes a team purchase the buyer can hand out seats from.
+        if ($this->type === 'team' && ! TeamPurchase::where('order_id', $this->id)->exists()) {
+            $package = TeamPackage::find($this->team_package_id);
+            // The number of seats is read from the order's own description when the package has since been deleted.
+            $seats = $package?->seats ?? (preg_match('/: (\d+) seats on /', (string) $this->description, $match) ? (int) $match[1] : 0);
+            $purchase = TeamPurchase::create(['order_id' => $this->id, 'team_package_id' => $package?->id, 'course_id' => $this->course_id, 'seats' => $seats]);
+
+            try {
+                \Illuminate\Support\Facades\Mail::to($this->customer_email)->send(new \App\Mail\StudentNotice(
+                    'Your team package is ready: ' . $this->reference,
+                    'Dear ' . $this->customer_name . ",\n\nThank you. Your payment for " . $this->description . " was received.\n\nUse your private team page to give each seat to a member of your team. Each person gets an email invitation to register, with nothing more to pay. Keep the link safe: anyone who has it can manage your seats.",
+                    'Open my team page',
+                    $purchase->manageUrl(),
+                ));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Team package email could not be sent: ' . $e->getMessage());
+            }
+        }
 
         // A paid invoice for a student application enrols the student and switches on their portal account.
         Application::with('student')->where('order_id', $this->id)->where('status', 'approved')->get()->each(function (Application $application) {

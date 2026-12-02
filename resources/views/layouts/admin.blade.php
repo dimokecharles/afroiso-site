@@ -26,6 +26,7 @@
             ['Learning analytics', 'admin.learning.index', 'admin.learning.*', 'fa-chart-line', 'enrolments'],
             ['Enrolments', 'admin.enrolments.index', 'admin.enrolments.*', 'fa-user-graduate', 'enrolments'],
             ['Coupons', 'admin.coupons.index', 'admin.coupons.*', 'fa-ticket', 'payments'],
+            ['Team packages', 'admin.team-packages.index', 'admin.team-packages.*', 'fa-people-group', 'payments'],
             ['Payments', 'admin.orders.index', 'admin.orders.*', 'fa-credit-card', 'payments'],
             ['Consulting projects', 'admin.projects.index', 'admin.projects.*', 'fa-diagram-project', 'consulting'],
         ],

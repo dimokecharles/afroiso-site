@@ -28,9 +28,16 @@ class RegistrationController extends Controller
 
     public function create(Request $request)
     {
+        $seat = $this->seat((string) $request->query('seat', ''));
+        if ($request->filled('seat') && ! $seat) {
+            return redirect()->route('register.create')->withErrors(['choice' => 'That team invitation link is not valid any more, or the seat has already been used. Ask the person who invited you for a new one.']);
+        }
+        $choices = $this->choices($seat?->purchase->course_id);
+
         return view('register.form', [
-            'choices' => $this->choices(),
-            'selected' => $this->defaultChoice((string) $request->query('course', '')),
+            'choices' => $choices,
+            'selected' => $seat ? array_key_first($choices) : $this->defaultChoice((string) $request->query('course', '')),
+            'seat' => $seat,
         ]);
     }
 
@@ -57,12 +64,12 @@ class RegistrationController extends Controller
             'address' => ['required', 'string', 'max:500'],
             'country' => ['required', 'string', 'max:80'],
             'is_sponsored' => ['nullable', 'boolean'],
-            'employer' => ['nullable', 'required_if:is_sponsored,1', 'string', 'max:160'],
+            'employer' => ['nullable', $request->filled('seat') ? 'nullable' : 'required_if:is_sponsored,1', 'string', 'max:160'],
             'job_title' => ['nullable', 'string', 'max:160'],
             'password' => ['required', 'confirmed', Password::min(8)],
             'doc_id' => ['required', ...self::FILE_RULES],
             'doc_qualification' => ['required', ...self::FILE_RULES],
-            'doc_company_letter' => ['nullable', 'required_if:is_sponsored,1', ...self::FILE_RULES],
+            'doc_company_letter' => ['nullable', $request->filled('seat') ? 'nullable' : 'required_if:is_sponsored,1', ...self::FILE_RULES],
             'doc_prerequisite' => ['nullable', ...self::FILE_RULES],
             'doc_proof_of_payment' => ['nullable', ...self::FILE_RULES],
             'accept' => ['accepted'],
@@ -78,7 +85,13 @@ class RegistrationController extends Controller
             'id_type' => 'type of identity document', 'id_number' => 'identity document number', 'qualification_level' => 'highest qualification',
         ]);
 
-        [$course, $intake] = $this->resolveChoice($data['choice']);
+        // A team invitation: the place is already paid for, and it is for one course.
+        $seat = $request->filled('seat') ? $this->seat((string) $request->input('seat')) : null;
+        if ($request->filled('seat') && ! $seat) {
+            return back()->withInput()->withErrors(['choice' => 'That team invitation link is not valid any more, or the seat has already been used.']);
+        }
+
+        [$course, $intake] = $this->resolveChoice($data['choice'], $seat?->purchase->course_id);
         if (! $course) {
             return back()->withInput()->withErrors(['choice' => 'Please choose a course and intake from the list.']);
         }
@@ -120,6 +133,13 @@ class RegistrationController extends Controller
                 'accepted_terms_at' => now(),
             ]);
         });
+
+        if ($seat) {
+            // A seat is held by one registration. An earlier unconfirmed one is replaced by this.
+            Application::where('team_seat_id', $seat->id)->where('status', 'unverified')->where('id', '!=', $application->id)->delete();
+            $application->forceFill(['team_seat_id' => $seat->id, 'is_sponsored' => true])->save();
+            $application->student->forceFill(['employer' => $application->student->employer ?: $seat->purchase->order?->organisation])->save();
+        }
 
         foreach (array_keys(Application::DOCUMENTS) as $kind) {
             if ($request->hasFile('doc_' . $kind)) {
@@ -226,12 +246,21 @@ class RegistrationController extends Controller
         }
     }
 
+    /** A team seat that can still be used to register: it exists and nobody has registered with it. */
+    private function seat(string $token): ?\App\Models\TeamSeat
+    {
+        $seat = $token !== '' ? \App\Models\TeamSeat::with('purchase.order')->where('token', $token)->first() : null;
+
+        return $seat && ! $seat->isUsed() ? $seat : null;
+    }
+
     /** What can be applied for: every open intake, and every published course that has no intakes. */
-    private function choices(): array
+    private function choices(?int $onlyCourseId = null): array
     {
         $choices = [];
-        foreach (Course::published()->with('upcomingIntakes')->get() as $course) {
-            if ($course->fee === null && $course->upcomingIntakes->whereNotNull('fee')->isEmpty()) {
+        foreach (Course::published()->when($onlyCourseId, fn ($query) => $query->where('id', $onlyCourseId))->with('upcomingIntakes')->get() as $course) {
+            // A course with no fee cannot be invoiced, unless the place is already paid for with a team seat.
+            if (! $onlyCourseId && $course->fee === null && $course->upcomingIntakes->whereNotNull('fee')->isEmpty()) {
                 continue;
             }
             if ($course->upcomingIntakes->isEmpty()) {
@@ -259,9 +288,9 @@ class RegistrationController extends Controller
     }
 
     /** Turn "course:intake" from the form back into the course and intake, refusing anything not on offer. */
-    private function resolveChoice(string $choice): array
+    private function resolveChoice(string $choice, ?int $onlyCourseId = null): array
     {
-        if (! array_key_exists($choice, $this->choices())) {
+        if (! array_key_exists($choice, $this->choices($onlyCourseId))) {
             return [null, null];
         }
 

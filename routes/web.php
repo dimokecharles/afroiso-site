@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\Student;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,14 @@ Route::post('/pay/{order:token}', [CheckoutController::class, 'pay'])->name('pay
 Route::post('/pay/{order:token}/coupon', [CheckoutController::class, 'coupon'])->name('pay.coupon')->middleware('throttle:10,1,coupon');
 Route::post('/pay/{order:token}/free', [CheckoutController::class, 'free'])->name('pay.free')->middleware('throttle:10,1,pay-free');
 Route::post('/pay/{order:token}/proof', [CheckoutController::class, 'proof'])->name('pay.proof')->middleware('throttle:6,1,pay-proof');
+
+// Team packages: a company buys seats on a course and invites its staff
+Route::get('/team-packages/{package}', [TeamController::class, 'show'])->name('team.buy');
+Route::post('/team-packages/{package}', [TeamController::class, 'store'])->name('team.store')->middleware('throttle:10,1,team-buy');
+Route::get('/team/{purchase:token}', [TeamController::class, 'manage'])->name('team.manage');
+Route::post('/team/{purchase:token}/members', [TeamController::class, 'invite'])->name('team.invite')->middleware('throttle:30,1,team-invite');
+Route::post('/team/{purchase:token}/members/{seat}/resend', [TeamController::class, 'resend'])->name('team.resend')->middleware('throttle:10,1,team-resend');
+Route::delete('/team/{purchase:token}/members/{seat}', [TeamController::class, 'remove'])->name('team.remove');
 
 // Student registration and the student portal
 Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');
@@ -163,6 +172,7 @@ Route::prefix('admin')->group(function () {
         });
         Route::middleware('area:payments')->group(function () {
             Route::resource('coupons', Admin\CouponController::class)->except('show');
+            Route::resource('team-packages', Admin\TeamPackageController::class)->except('show');
             Route::get('orders/{order}/proof', [Admin\OrderController::class, 'proof'])->name('orders.proof');
             Route::get('orders/reconciliation', [Admin\ReconciliationController::class, 'index'])->name('orders.reconciliation');
             Route::get('orders/reconciliation/export', [Admin\ReconciliationController::class, 'export'])->name('orders.export');

@@ -1022,3 +1022,9 @@ a.is-locked i, .outline__lessons a.is-locked i, .player__side ol a.is-locked i {
 .pay-transfer__bank { background: #fff; border: 1px solid var(--line); padding: 14px 16px; font-variant-numeric: tabular-nums; }
 .pay-transfer__form { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .pay-transfer__form .field { width: 100%; }
+
+/* Team packages */
+.team-seat__actions { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.team-seat__actions .portal-course__note { flex-basis: 100%; }
+.team-seat__link { overflow-wrap: anywhere; font-size: 14px; color: var(--navy); user-select: all; }
+.facts__intakes li a { color: var(--navy); font-weight: 600; }
