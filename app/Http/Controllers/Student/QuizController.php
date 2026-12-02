@@ -118,7 +118,8 @@ class QuizController extends Controller
 
     private function secondsLeft(Quiz $quiz, \Illuminate\Support\Carbon $startedAt): int
     {
-        return (int) now()->diffInSeconds($startedAt->copy()->addMinutes($quiz->time_limit), false);
+        // Rounded up, because the start time is stored to the whole second.
+        return (int) ceil(now()->diffInSeconds($startedAt->copy()->addMinutes($quiz->time_limit), false));
     }
 
     private function authorise(Request $request, Quiz $quiz): Student
