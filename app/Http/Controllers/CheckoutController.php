@@ -122,6 +122,58 @@ class CheckoutController extends Controller
         return redirect()->route('pay.show', ['order' => $order->token]);
     }
 
+    /** Apply or remove a coupon code on an order that is still to be paid. */
+    public function coupon(Request $request, Order $order)
+    {
+        abort_unless($order->canBePaid(), 403);
+
+        if ($request->boolean('remove')) {
+            $order->removeCoupon();
+
+            return redirect()->route('pay.show', ['order' => $order->token])->with('status', 'The coupon code was removed.');
+        }
+
+        $code = strtoupper(trim((string) $request->validate(['code' => ['required', 'string', 'max:40']])['code']));
+        $coupon = \App\Models\Coupon::where('code', $code)->first();
+        $problem = $coupon ? $coupon->problemFor($order) : 'That coupon code was not recognised.';
+
+        if ($problem) {
+            return back()->withErrors(['code' => $problem]);
+        }
+
+        $order->applyCoupon($coupon);
+
+        return redirect()->route('pay.show', ['order' => $order->token])->with('status', 'Coupon applied: ' . $coupon->label() . '.');
+    }
+
+    /** A coupon that covers the whole price: there is nothing to pay, so the order is completed. */
+    public function free(Order $order)
+    {
+        abort_unless($order->canBePaid() && (float) $order->amount <= 0 && $order->coupon_code, 403);
+
+        $order->markPaid('coupon', $order->coupon_code);
+        $this->send($order->customer_email, new OrderMessage($order, 'receipt'));
+
+        return redirect()->route('pay.show', ['order' => $order->token]);
+    }
+
+    /** Proof of a bank transfer: a PDF or a photo, kept privately for staff to check. */
+    public function proof(Request $request, Order $order)
+    {
+        abort_unless($order->canBePaid(), 403);
+        $request->validate(['proof' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096']], ['proof.required' => 'Choose the file that shows your payment.']);
+
+        if ($order->proof_path) {
+            \Illuminate\Support\Facades\Storage::disk('local')->delete($order->proof_path);
+        }
+
+        $file = $request->file('proof');
+        $order->update(['proof_path' => $file->store('proofs/' . $order->id, 'local'), 'proof_name' => mb_substr($file->getClientOriginalName(), 0, 200), 'proof_uploaded_at' => now()]);
+        $this->send(config('afroiso.office_email'), new OrderMessage($order, 'placed'));
+
+        return redirect()->route('pay.show', ['order' => $order->token])->with('status', 'Thank you. We received your proof of payment and will confirm once it has been checked against our bank account.');
+    }
+
     private function placeOrder(Request $request, array $item)
     {
         // Spam bots fill in the hidden "website" field; real visitors never see it.

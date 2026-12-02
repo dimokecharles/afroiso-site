@@ -23,6 +23,7 @@ class OrderController extends Controller
             ->when($type, fn ($query) => $query->where('type', $type))
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when($toSend, fn ($query) => $query->toSend())
+            ->when($request->boolean('proof'), fn ($query) => $query->proofToCheck())
             ->latest()
             ->paginate(30)
             ->withQueryString();
@@ -35,6 +36,8 @@ class OrderController extends Controller
             'pendingCount' => Order::where('status', 'pending')->count(),
             'toSend' => $toSend,
             'toSendCount' => Order::toSend()->count(),
+            'proofCount' => Order::proofToCheck()->count(),
+            'proofOnly' => $request->boolean('proof'),
         ]);
     }
 
@@ -69,6 +72,23 @@ class OrderController extends Controller
     }
 
     /** Email the pay link to the client. */
+    /** Open the proof of payment a customer uploaded. */
+    public function proof(Order $order)
+    {
+        abort_unless($order->proof_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($order->proof_path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($order->proof_path, $order->proof_name ?: 'proof', ['X-Content-Type-Options' => 'nosniff']);
+    }
+
+    private function mail(Order $order, string $kind): void
+    {
+        try {
+            Mail::to($order->customer_email)->send(new OrderMessage($order, $kind));
+        } catch (\Throwable $e) {
+            Log::warning('Order email could not be sent: ' . $e->getMessage());
+        }
+    }
+
     public function send(Order $order)
     {
         abort_unless($order->canBePaid(), 422);
@@ -87,7 +107,7 @@ class OrderController extends Controller
     /** Record a payment received outside the website, cancel an order, or record a refund. */
     public function update(Request $request, Order $order)
     {
-        $action = $request->validate(['action' => ['required', 'in:mark-paid,cancel,refund,mark-sent,mark-unsent']])['action'];
+        $action = $request->validate(['action' => ['required', 'in:mark-paid,cancel,refund,mark-sent,mark-unsent,accept-proof,decline-proof']])['action'];
 
         if ($action === 'mark-paid' && $order->canBePaid()) {
             $order->markPaid('manual', $request->user()->email);
@@ -99,6 +119,21 @@ class OrderController extends Controller
             $order->update(['status' => 'cancelled']);
 
             return back()->with('status', 'Order cancelled.');
+        }
+
+        if ($action === 'accept-proof' && $order->hasProofToCheck()) {
+            $order->markPaid('bank transfer');
+            $this->mail($order, 'receipt');
+
+            return back()->with('status', 'Proof accepted and the order marked as paid. A receipt was emailed to the customer.');
+        }
+
+        if ($action === 'decline-proof' && $order->hasProofToCheck()) {
+            \Illuminate\Support\Facades\Storage::disk('local')->delete($order->proof_path);
+            $order->update(['proof_path' => null, 'proof_name' => null, 'proof_uploaded_at' => null]);
+            $this->mail($order, 'paylink');
+
+            return back()->with('status', 'Proof declined and removed. The customer was emailed the pay link again; contact them to explain what was wrong.');
         }
 
         if ($action === 'mark-sent' && $order->needsSending()) {

@@ -18,7 +18,7 @@ class Order extends Model
 
     protected $fillable = [
         'type', 'course_id', 'publication_id', 'description', 'customer_name', 'customer_email', 'customer_phone',
-        'organisation', 'amount', 'currency', 'status', 'gateway', 'gateway_reference', 'paid_at', 'refunded_at', 'fulfilled_at', 'notes', 'contact_id', 'project_id', 'intake_id',
+        'organisation', 'amount', 'currency', 'status', 'gateway', 'gateway_reference', 'paid_at', 'refunded_at', 'fulfilled_at', 'coupon_code', 'discount', 'proof_path', 'proof_name', 'proof_uploaded_at', 'notes', 'contact_id', 'project_id', 'intake_id',
     ];
 
     protected $casts = [
@@ -26,6 +26,8 @@ class Order extends Model
         'paid_at' => 'datetime',
         'refunded_at' => 'datetime',
         'fulfilled_at' => 'datetime',
+        'proof_uploaded_at' => 'datetime',
+        'discount' => 'decimal:2',
     ];
 
     protected static function booted(): void
@@ -109,6 +111,34 @@ class Order extends Model
     public function scopeToSend(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
     {
         return $query->where('type', 'publication')->where('status', 'paid')->whereNull('fulfilled_at');
+    }
+
+    /** The price before any coupon. "amount" is always what is left to pay. */
+    public function listAmount(): float
+    {
+        return (float) $this->amount + (float) $this->discount;
+    }
+
+    public function applyCoupon(Coupon $coupon): void
+    {
+        $discount = $coupon->discountOn($this->listAmount());
+        $this->update(['amount' => $this->listAmount() - $discount, 'discount' => $discount, 'coupon_code' => $coupon->code]);
+    }
+
+    public function removeCoupon(): void
+    {
+        $this->update(['amount' => $this->listAmount(), 'discount' => 0, 'coupon_code' => null]);
+    }
+
+    /** A customer has uploaded proof of a bank transfer and staff have not checked it yet. */
+    public function hasProofToCheck(): bool
+    {
+        return $this->proof_path !== null && $this->canBePaid();
+    }
+
+    public function scopeProofToCheck(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->whereNotNull('proof_path')->whereIn('status', ['pending', 'failed']);
     }
 
     public function amountLabel(): string

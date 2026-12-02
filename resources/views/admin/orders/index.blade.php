@@ -13,7 +13,11 @@
     <div class="stat"><strong>US${{ number_format((float) $paidTotal, 2) }}</strong><span>Paid in total</span></div>
     <a class="stat" href="{{ route('admin.orders.index', ['status' => 'pending']) }}"><strong>{{ $pendingCount }}</strong><span>Awaiting payment</span></a>
     <a class="stat" href="{{ route('admin.orders.index', ['to_send' => 1]) }}"><strong>{{ $toSendCount }}</strong><span>Paid publications to send</span></a>
+    <a class="stat" href="{{ route('admin.orders.index', ['proof' => 1]) }}"><strong>{{ $proofCount }}</strong><span>Proofs of payment to check</span></a>
 </div>
+@if ($proofOnly)
+    <p class="flash">Showing orders with a proof of payment waiting to be checked. <a href="{{ route('admin.orders.index') }}">Show all payments</a></p>
+@endif
 @if ($toSend)
     <p class="flash">Showing paid book and magazine orders that have not been sent yet. <a href="{{ route('admin.orders.index') }}">Show all payments</a></p>
 @endif
@@ -55,7 +59,7 @@
                         <td>{{ $order->customer_name }}</td>
                         <td>{{ $order->description }}</td>
                         <td>{{ $order->amountLabel() }}</td>
-                        <td><span @class(['tag', 'tag--ok' => $order->isPaid(), 'tag--bad' => in_array($order->status, ['failed', 'cancelled']), 'tag--off' => $order->status === 'refunded'])>{{ $order->statusLabel() }}</span>@if ($order->needsSending()) <span class="tag tag--new">To send</span>@elseif ($order->type === 'publication' && $order->fulfilled_at) <span class="tag">Sent</span>@endif</td>
+                        <td><span @class(['tag', 'tag--ok' => $order->isPaid(), 'tag--bad' => in_array($order->status, ['failed', 'cancelled']), 'tag--off' => $order->status === 'refunded'])>{{ $order->statusLabel() }}</span>@if ($order->hasProofToCheck()) <span class="tag tag--new">Proof to check</span>@endif @if ($order->needsSending()) <span class="tag tag--new">To send</span>@elseif ($order->type === 'publication' && $order->fulfilled_at) <span class="tag">Sent</span>@endif</td>
                         <td class="actions"><a href="{{ route('admin.orders.show', $order) }}">Open</a></td>
                     </tr>
                 @empty

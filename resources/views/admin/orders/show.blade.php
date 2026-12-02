@@ -33,6 +33,12 @@
         @if ($order->paid_at)
             <div><dt>Paid</dt><dd>{{ $order->paid_at->format('j F Y, H:i') }} ({{ $order->gateway }}{{ $order->gateway_reference ? ', ' . $order->gateway_reference : '' }})</dd></div>
         @endif
+        @if ($order->coupon_code)
+            <div><dt>Coupon</dt><dd>{{ $order->coupon_code }}: US${{ number_format((float) $order->discount, 2) }} off a price of US${{ number_format($order->listAmount(), 2) }}</dd></div>
+        @endif
+        @if ($order->proof_path)
+            <div><dt>Proof of payment</dt><dd><a href="{{ route('admin.orders.proof', $order) }}" target="_blank" rel="noopener">{{ $order->proof_name }}</a>, uploaded {{ $order->proof_uploaded_at?->format('j F Y, H:i') }}</dd></div>
+        @endif
         @if ($order->type === 'publication' && $order->isPaid())
             <div><dt>Sent to customer</dt><dd>{{ $order->fulfilled_at ? $order->fulfilled_at->format('j F Y, H:i') : 'Not sent yet' }}</dd></div>
         @endif
@@ -66,6 +72,19 @@
                 <button class="btn btn--plain" type="submit" name="action" value="cancel">Cancel</button>
             </form>
         </div>
+    @endif
+    @if ($order->hasProofToCheck())
+        <div class="form__actions" style="margin-top: 16px">
+            <form method="post" action="{{ route('admin.orders.update', $order) }}" onsubmit="return confirm('Accept this proof and mark the order as paid? Do this only after the money shows in the bank account.')">
+                @csrf @method('put')
+                <button class="btn" type="submit" name="action" value="accept-proof">Accept proof and mark as paid</button>
+            </form>
+            <form method="post" action="{{ route('admin.orders.update', $order) }}" onsubmit="return confirm('Decline this proof? The file is removed and the customer is emailed the pay link again.')">
+                @csrf @method('put')
+                <button class="btn btn--plain" type="submit" name="action" value="decline-proof">Decline proof</button>
+            </form>
+        </div>
+        <p class="muted">Check the proof against the bank account before accepting it. A proof can be edited or belong to another payment.</p>
     @endif
     @if ($order->type === 'publication' && $order->isPaid())
         <div class="form__actions" style="margin-top: 16px">

@@ -33,6 +33,12 @@ return [
             'kind' => 'paragraph',
             'default' => 'To make ISO standards practical and within reach for African professionals and organisations, through e-learning, hands-on consulting and clear publications.',
         ],
+        'payments.bank_details' => [
+            'label' => 'Bank details shown to customers who pay by bank transfer',
+            'group' => 'Payments',
+            'kind' => 'paragraph',
+            'default' => '',
+        ],
         'certificate.director' => [
             'label' => 'Certificates: name of the Director',
             'group' => 'Certificates',

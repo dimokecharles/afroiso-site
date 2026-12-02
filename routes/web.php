@@ -24,6 +24,9 @@ Route::get('/publications/{publication}/buy', [CheckoutController::class, 'buy']
 Route::post('/publications/{publication}/buy', [CheckoutController::class, 'storeOrder'])->name('buy.store')->middleware('throttle:10,1');
 Route::get('/pay/{order:token}', [CheckoutController::class, 'show'])->name('pay.show');
 Route::post('/pay/{order:token}', [CheckoutController::class, 'pay'])->name('pay.process')->middleware('throttle:20,1');
+Route::post('/pay/{order:token}/coupon', [CheckoutController::class, 'coupon'])->name('pay.coupon')->middleware('throttle:10,1,coupon');
+Route::post('/pay/{order:token}/free', [CheckoutController::class, 'free'])->name('pay.free')->middleware('throttle:10,1,pay-free');
+Route::post('/pay/{order:token}/proof', [CheckoutController::class, 'proof'])->name('pay.proof')->middleware('throttle:6,1,pay-proof');
 
 // Student registration and the student portal
 Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');
@@ -159,6 +162,8 @@ Route::prefix('admin')->group(function () {
             Route::resource('projects', Admin\ProjectController::class)->except('destroy');
         });
         Route::middleware('area:payments')->group(function () {
+            Route::resource('coupons', Admin\CouponController::class)->except('show');
+            Route::get('orders/{order}/proof', [Admin\OrderController::class, 'proof'])->name('orders.proof');
             Route::get('orders/reconciliation', [Admin\ReconciliationController::class, 'index'])->name('orders.reconciliation');
             Route::get('orders/reconciliation/export', [Admin\ReconciliationController::class, 'export'])->name('orders.export');
             Route::resource('orders', Admin\OrderController::class)->only(['index', 'create', 'store', 'show', 'update']);

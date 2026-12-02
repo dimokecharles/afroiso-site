@@ -12,6 +12,9 @@
 </section>
 <section class="section">
     <div class="container narrow">
+        @if (session('status'))
+            <div class="form-ok" role="status">{{ session('status') }}</div>
+        @endif
         @if ($order->type !== 'invoice')
             <ol class="checkout-steps" aria-label="Steps">
                 <li class="is-done"><span>1</span>Your details</li>
@@ -30,7 +33,7 @@
                 <dl class="cert__facts">
                     <div><dt>Reference</dt><dd>{{ $order->reference }}</dd></div>
                     <div><dt>For</dt><dd>{{ $order->description }}</dd></div>
-                    <div><dt>Amount paid</dt><dd>{{ $order->amountLabel() }}</dd></div>
+                    <div><dt>Amount paid</dt><dd>{{ $order->amountLabel() }}{{ $order->coupon_code ? ' (coupon ' . $order->coupon_code . ', US$' . number_format((float) $order->discount, 2) . ' off)' : '' }}</dd></div>
                     <div><dt>Paid on</dt><dd>{{ $order->paid_at?->format('j F Y, H:i') }}</dd></div>
                 </dl>
             </div>
@@ -70,10 +73,39 @@
                     @if ($order->organisation)
                         <div><dt>Organisation</dt><dd>{{ $order->organisation }}</dd></div>
                     @endif
+                    @if ((float) $order->discount > 0)
+                        <div><dt>Price</dt><dd>US${{ number_format($order->listAmount(), 2) }}</dd></div>
+                        <div><dt>Coupon {{ $order->coupon_code }}</dt><dd>&minus; US${{ number_format((float) $order->discount, 2) }}</dd></div>
+                    @endif
                     <div class="pay-card__total"><dt>Amount to pay</dt><dd>{{ $order->amountLabel() }}</dd></div>
                 </dl>
 
-                @if ($gateway === 'test')
+                @if ($order->type !== 'invoice')
+                    <form method="post" action="{{ route('pay.coupon', ['order' => $order->token]) }}" class="pay-coupon">
+                        @csrf
+                        @if ($order->coupon_code)
+                            <p>Coupon <strong>{{ $order->coupon_code }}</strong> is applied.</p>
+                            <button class="pay-coupon__remove" type="submit" name="remove" value="1">Remove</button>
+                        @else
+                            <label for="code">Coupon code</label>
+                            <input id="code" name="code" type="text" maxlength="40" value="{{ old('code') }}" autocomplete="off">
+                            <button class="btn btn--outline btn--cut" type="submit">Apply</button>
+                        @endif
+                    </form>
+                    @error('code')
+                        <p class="form-error" role="alert">{{ $message }}</p>
+                    @enderror
+                @endif
+
+                @if ((float) $order->amount <= 0 && $order->coupon_code)
+                    <div class="pay-card__actions">
+                        <p><strong>Nothing to pay.</strong> Your coupon covers the full price.</p>
+                        <form method="post" action="{{ route('pay.free', ['order' => $order->token]) }}">
+                            @csrf
+                            <button class="btn btn--accent btn--cut" type="submit">Complete my order<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                        </form>
+                    </div>
+                @elseif ($gateway === 'test')
                     <div class="pay-card__actions">
                         <p class="pay-card__test"><strong>Test payment.</strong> The real payment provider is not connected yet. On this UAT site these buttons stand in for it, and no money moves.</p>
                         <form method="post" action="{{ route('pay.process', ['order' => $order->token]) }}">
@@ -89,6 +121,31 @@
                     </div>
                 @endif
             </div>
+            @if ((float) $order->amount > 0)
+                <div class="pay-transfer">
+                    <h2>Paying by bank transfer?</h2>
+                    @if (\App\Support\SiteText::get('payments.bank_details'))
+                        <div class="pay-transfer__bank">{!! nl2br(e(\App\Support\SiteText::get('payments.bank_details'))) !!}</div>
+                        <p>Use <strong>{{ $order->reference }}</strong> as the payment reference, then upload your proof of payment here.</p>
+                    @else
+                        <p>Ask our office for the bank details, use <strong>{{ $order->reference }}</strong> as the payment reference, then upload your proof of payment here.</p>
+                    @endif
+                    @if ($order->proof_path)
+                        <p class="form-ok" role="status">We received your proof of payment ({{ $order->proof_name }}) on {{ $order->proof_uploaded_at?->format('j F Y, H:i') }}. We will confirm once it has been checked. You can upload a different file to replace it.</p>
+                    @endif
+                    @error('proof')
+                        <p class="form-error" role="alert">{{ $message }}</p>
+                    @enderror
+                    <form method="post" action="{{ route('pay.proof', ['order' => $order->token]) }}" enctype="multipart/form-data" class="pay-transfer__form">
+                        @csrf
+                        <div class="field field--file">
+                            <label for="proof">Proof of payment <em>PDF or a clear photo (JPG or PNG), up to 4 MB</em></label>
+                            <input id="proof" name="proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
+                        </div>
+                        <button class="btn btn--primary btn--cut" type="submit">Upload proof of payment</button>
+                    </form>
+                </div>
+            @endif
             <p class="pay-note">Keep this page's address if you want to come back and pay later. It is private to this order.</p>
         @endif
     </div>
