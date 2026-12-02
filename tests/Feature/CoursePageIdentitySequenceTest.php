@@ -76,7 +76,7 @@ class CoursePageIdentitySequenceTest extends TestCase
         $application = Application::first();
         $certificate = Certificate::create(['number' => 'AFI-CMP-2026-0001', 'holder_name' => 'Tendai Ncube', 'course_title' => 'Internal Auditor', 'issued_on' => '2026-12-01', 'status' => 'valid', 'student_id' => $student->id, 'course_id' => $this->course->id]);
 
-        $this->actingAs(User::factory()->create(), 'web')->get('/admin/applications/' . $application->id)->assertOk()->assertSee('Passport number')->assertSee('FN123456')->assertSee("Master's degree, NUST (2015)", false);
+        $this->actingAs(User::factory()->create(), 'web')->get('/admin/applications/' . $application->id)->assertOk()->assertSee('Passport number')->assertSee('FN123456')->assertSee("Master's degree, NUST (2015)");
         $this->actingAs($student, 'student')->get('/student/profile')->assertOk()->assertSee('FN123456');
         $this->actingAs($student, 'student')->get('/student/certificates/' . $certificate->id)->assertOk()->assertSee('ID / passport no. FN123456');
 
