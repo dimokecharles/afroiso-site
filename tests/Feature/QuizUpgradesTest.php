@@ -108,6 +108,7 @@ class QuizUpgradesTest extends TestCase
 
     public function test_timed_quiz_starts_a_clock_and_accepts_answers_in_time(): void
     {
+        $this->freezeTime();
         $quiz = $this->quiz(['time_limit' => 10]);
 
         $this->actingAs($this->student, 'student')->get('/student/quizzes/' . $quiz->id)->assertOk()->assertSee('This quiz is timed')->assertSee('Start the quiz')->assertDontSee('Send my answers');

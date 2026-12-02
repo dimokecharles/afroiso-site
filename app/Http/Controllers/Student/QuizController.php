@@ -91,7 +91,7 @@ class QuizController extends Controller
             $answer = $given[$question->id] ?? null;
 
             if ($question->type === 'blank') {
-                $answer = is_string($answer) && trim($answer) !== '' ? mb_substr(trim($answer), 0, 500) : null;
+                $answer = is_string($answer) && trim($answer) !== '' ? mb_substr(trim(preg_replace('/\s+/', ' ', $answer)), 0, 500) : null;
             } else {
                 // Only an option that belongs to the question counts as an answer.
                 $answer = $question->options->firstWhere('id', (int) $answer)?->id;
