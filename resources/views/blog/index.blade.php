@@ -2,6 +2,10 @@
 @section('title', 'Blog: ISO Standards Explained')
 @section('description', 'Articles from AfroISO Institute & Consultants on ISO management system standards, auditing, food safety and certification.')
 
+@if ($posts->isEmpty())
+    @section('robots', 'noindex, follow')
+@endif
+
 @php
     $lead = $posts->onFirstPage() ? $posts->first() : null;
     $rest = $lead ? $posts->slice(1) : $posts;

@@ -38,7 +38,7 @@ class SiteExtrasTest extends TestCase
     {
         $editor = User::factory()->create(['role' => 'content']);
 
-        $this->get('/')->assertOk()->assertDontSee('Latest articles')->assertDontSee('href="' . route('blog.index') . '"', false);
+        $this->get('/')->assertOk()->assertDontSee('Latest articles')->assertDontSee('href="'.route('blog.index').'"', false);
         $this->get('/blog')->assertOk()->assertSee('Our first articles will be published here soon.');
 
         $this->actingAs($editor, 'web')->post('/admin/posts', ['title' => 'What is ISO 9001?', 'body' => "## The short answer\n\nA standard for quality management.\n\n- One\n- Two", 'author' => 'T. Moyo', 'is_published' => 1])->assertRedirect('/admin/posts');
@@ -60,9 +60,9 @@ class SiteExtrasTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Latest articles')->assertSee('What is ISO 9001?');
         $this->get('/sitemap.xml')->assertOk()->assertSee('/blog/what-is-iso-9001')->assertDontSee('a-draft-about-audits');
 
-        $this->actingAs($editor, 'web')->put('/admin/posts/' . $post->id, ['title' => 'What is ISO 9001?', 'slug' => 'what-is-iso-9001', 'body' => 'Shorter.'])->assertRedirect('/admin/posts');
+        $this->actingAs($editor, 'web')->put('/admin/posts/'.$post->id, ['title' => 'What is ISO 9001?', 'slug' => 'what-is-iso-9001', 'body' => 'Shorter.'])->assertRedirect('/admin/posts');
         $this->assertFalse($post->fresh()->is_published);
-        $this->actingAs($editor, 'web')->delete('/admin/posts/' . $post->id)->assertRedirect('/admin/posts');
+        $this->actingAs($editor, 'web')->delete('/admin/posts/'.$post->id)->assertRedirect('/admin/posts');
         $this->assertSame(2, Post::count());
         $this->actingAs(User::factory()->create(['role' => 'sales']), 'web')->get('/admin/posts')->assertStatus(403);
     }
@@ -87,11 +87,11 @@ class SiteExtrasTest extends TestCase
         $this->assertSame(1, Subscriber::count());
 
         // Opening the link does not unsubscribe; pressing the button does.
-        $this->get('/newsletter/unsubscribe/' . $subscriber->token)->assertOk()->assertSee('Leave the news list?');
+        $this->get('/newsletter/unsubscribe/'.$subscriber->token)->assertOk()->assertSee('Leave the news list?');
         $this->assertTrue($subscriber->fresh()->isActive());
-        $this->post('/newsletter/unsubscribe/' . $subscriber->token)->assertRedirect();
+        $this->post('/newsletter/unsubscribe/'.$subscriber->token)->assertRedirect();
         $this->assertFalse($subscriber->fresh()->isActive());
-        $this->get('/newsletter/unsubscribe/' . $subscriber->token)->assertOk()->assertSee('You have left the news list');
+        $this->get('/newsletter/unsubscribe/'.$subscriber->token)->assertOk()->assertSee('You have left the news list');
         $this->get('/newsletter/unsubscribe/wrong')->assertNotFound();
 
         $this->post('/newsletter', ['email' => 'rudo@example.com'])->assertRedirect();
@@ -109,7 +109,7 @@ class SiteExtrasTest extends TestCase
         $csv = $this->actingAs($sales, 'web')->get('/admin/subscribers/export')->assertOk()->streamedContent();
         $this->assertStringContainsString('on@example.com', $csv);
         $this->assertStringNotContainsString('gone@example.com', $csv);
-        $this->actingAs($sales, 'web')->delete('/admin/subscribers/' . $gone->id)->assertRedirect('/admin/subscribers');
+        $this->actingAs($sales, 'web')->delete('/admin/subscribers/'.$gone->id)->assertRedirect('/admin/subscribers');
         $this->assertSame(1, Subscriber::count());
         $this->actingAs(User::factory()->create(['role' => 'content']), 'web')->get('/admin/subscribers')->assertStatus(403);
     }
@@ -127,7 +127,7 @@ class SiteExtrasTest extends TestCase
 
         $this->get('/')->assertOk()->assertSee('What our clients and learners say')->assertSee('The course was clear and practical.')->assertSee('Quality Manager, Mukwa Packaging')->assertDontSee('Not approved yet.');
 
-        $this->actingAs($editor, 'web')->delete('/admin/testimonials/' . Testimonial::first()->id)->assertRedirect('/admin/testimonials');
+        $this->actingAs($editor, 'web')->delete('/admin/testimonials/'.Testimonial::first()->id)->assertRedirect('/admin/testimonials');
         $this->assertSame(1, Testimonial::count());
     }
 
@@ -135,5 +135,20 @@ class SiteExtrasTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('id="cookie-banner"', false)->assertSee('Necessary only');
         $this->get('/contact')->assertOk()->assertSee('id="cookie-banner"', false);
+    }
+
+    public function test_the_blog_is_kept_out_of_search_until_it_has_an_article(): void
+    {
+        $this->get('/blog')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+
+        Post::create(['title' => 'First article', 'slug' => 'first-article', 'excerpt' => 'x', 'body' => 'x', 'author' => 'AfroISO', 'is_published' => true, 'published_at' => now()->subDay()]);
+        $this->get('/blog')->assertOk()->assertSee('<meta name="robots" content="index, follow">', false);
+    }
+
+    public function test_the_internal_auditor_course_appears_on_the_home_cards_and_in_the_footer(): void
+    {
+        Course::create(['title' => 'Internal Auditor', 'slug' => 'internal-auditor', 'code' => 'Internal Auditor', 'category' => 'Auditing', 'summary' => 'Auditor training.', 'fee' => 250, 'delivery' => 'E-learning', 'is_published' => true]);
+
+        $this->get('/')->assertOk()->assertSee('card__title">Internal Auditor', false)->assertSee('/courses/internal-auditor', false);
     }
 }

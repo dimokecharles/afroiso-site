@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
             ['iso-45001-occupational-health-and-safety', 'ISO 45001:2018 Occupational Health and Safety Management Systems (OHSMS)', 'ISO 45001:2018', 'Occupational Health and Safety Management Systems', 'How an organisation prevents injury and ill health among the people who work for it.', 500],
             ['iso-iec-27001-information-security', 'ISO/IEC 27001:2022 Information Security Management Systems (ISMS)', 'ISO/IEC 27001:2022', 'Information Security Management Systems', 'How an organisation protects the information it holds, on paper and in its systems.', 900],
             ['food-safety-and-hygiene', 'Food Safety and Hygiene', 'Food Safety and Hygiene', 'R638 (South Africa) and S.I. 5 of 2015 (Zimbabwe)', 'Hygiene requirements for food premises and for the transport of food, under South African and Zimbabwean regulations.', 100],
-            ['internal-auditor', 'Internal Auditor', null, 'Auditing', 'Internal auditor training across the management system standards.', 250],
+            ['internal-auditor', 'Internal Auditor', 'Internal Auditor', 'Auditing', 'Internal auditor training across the management system standards.', 250],
         ];
 
         foreach ($courses as $i => [$slug, $title, $code, $category, $summary, $fee]) {
