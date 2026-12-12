@@ -1091,3 +1091,15 @@ a.is-locked i, .outline__lessons a.is-locked i, .player__side ol a.is-locked i {
 
 /* Optional notice bar, set under Website text in the admin panel */
 .site-notice { background: #FFF4D6; color: #3A2E00; text-align: center; font-weight: 600; font-size: 14px; padding: 9px 16px; border-bottom: 1px solid #F0DCA0; }
+
+/* Site search */
+.nav__search-text { display: none; }
+@media (max-width: 960px) { .nav__search-text { display: inline; margin-left: 8px; } }
+.search-form { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; max-width: 640px; }
+.search-form input { flex: 1 1 260px; padding: 13px 16px; font: inherit; border: 2px solid #fff; border-radius: 2px; min-width: 0; }
+.search-results h2 { margin: 32px 0 10px; font-size: 22px; }
+.search-results__count { color: #4A5568; font-weight: 600; }
+.search-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.search-list li { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid #E6E9F0; }
+.search-list a { font-weight: 700; font-size: 18px; }
+.search-list span { color: #4A5568; }

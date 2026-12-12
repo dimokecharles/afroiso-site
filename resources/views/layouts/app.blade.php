@@ -131,6 +131,7 @@
                 <a href="{{ route('blog.index') }}" @class(['is-active' => request()->routeIs('blog.*')])>Blog</a>
             @endif
             <a href="{{ route('verify') }}" @class(['is-active' => request()->routeIs('verify')])>Verify a certificate</a>
+            <a href="{{ route('search') }}" class="nav__search" aria-label="Search the website" @class(['is-active' => request()->routeIs('search')])><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="nav__search-text">Search</span></a>
             <a href="{{ route('contact') }}" class="nav__cta">Contact us</a>
         </nav>
     </div>
