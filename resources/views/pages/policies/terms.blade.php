@@ -2,7 +2,6 @@
 
 <h2>1. About us</h2>
 <p>{{ config('afroiso.name') }} is a training institute, consultancy and publisher based at {{ config('afroiso.address') }}.</p>
-<p><span class="confirm">To confirm: the registered legal name and company registration number.</span></p>
 <p>AfroISO is an independent training provider. We are not affiliated with the International Organization for Standardization (ISO), and we are not a certification body.</p>
 
 <h2>2. Our services</h2>
@@ -15,11 +14,12 @@
 
 <h2>3. Enrolment and payment</h2>
 <ol>
-    <li>You send us an enquiry or an enrolment request through the website.</li>
-    <li>Our office replies with the course details and an invoice.</li>
-    <li>Your place is confirmed when we receive payment in full, unless we have agreed other payment terms with you in writing.</li>
+    <li>To take a course you register as a student on the website and upload the documents the form asks for. You can also send us an enquiry first.</li>
+    <li>Our office reviews your registration and tells you if anything is missing. If it is approved, you receive an invoice or a link to pay.</li>
+    <li>You pay online or by bank transfer, using the details on your invoice or on the payment page. If you pay by bank transfer you can upload your proof of payment.</li>
+    <li>Your place is confirmed, and your student portal account opens, when we receive payment in full, unless we have agreed other payment terms with you in writing.</li>
 </ol>
-<p>Fees are shown in United States dollars. You are responsible for any bank or transfer charges on your payment.</p>
+<p>Fees are shown in United States dollars. You are responsible for any bank or transfer charges on your payment. You must give us true information when you register. We may refuse or cancel a registration that contains false information or documents.</p>
 
 <h2>4. Cancellations and refunds</h2>
 <p>Cancellations, transfers and refunds are covered by our <a href="{{ route('policy', 'refund-policy') }}">Refund policy</a>, which forms part of these terms.</p>
@@ -27,7 +27,7 @@
 <h2>5. Taking a course</h2>
 <ul>
     <li>Courses are delivered by e-learning. You need your own device and internet connection.</li>
-    <li>Access to a course is for the enrolled person only. Do not share your login or the course material with anyone else.</li>
+    <li>Access to a course is for the enrolled person only. Keep your password private, do not share your login or the course material with anyone else, and tell us at once if you think someone else has used your account.</li>
     <li>We may withdraw access, without a refund, from anyone who shares material, cheats in an assessment or behaves abusively towards staff or other participants.</li>
 </ul>
 
@@ -65,7 +65,7 @@
 <p>We may update these terms. The version that applies to your enrolment or order is the one published on the date of your invoice.</p>
 
 <h2>13. Governing law</h2>
-<p><span class="confirm">These terms are governed by the laws of Zimbabwe, and the courts of Zimbabwe have jurisdiction over any dispute (to confirm).</span> Please contact us first so that we can try to resolve any complaint directly.</p>
+<p>These terms are governed by the laws of Zimbabwe, and the courts of Zimbabwe have jurisdiction over any dispute. Please contact us first so that we can try to resolve any complaint directly.</p>
 
 <h2>14. Contact us</h2>
 <p>{{ config('afroiso.name') }}<br>{{ config('afroiso.address') }}<br>Email: <a href="mailto:{{ config('afroiso.email') }}">{{ config('afroiso.email') }}</a><br>Phone: <a href="tel:{{ config('afroiso.phone_link') }}">{{ config('afroiso.phone') }}</a></p>
