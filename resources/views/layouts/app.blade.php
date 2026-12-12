@@ -59,7 +59,7 @@
                 'addressCountry' => 'ZW',
             ],
         ];
-        $profiles = array_values(array_filter(config('afroiso.social', [])));
+        $profiles = array_values(array_filter(config('afroiso.social', []), fn ($url) => is_string($url) && preg_match('#^https?://#i', $url)));
         if ($profiles) {
             $organisation['sameAs'] = $profiles;
         }
@@ -87,6 +87,9 @@
     <div class="uat-ribbon notranslate" translate="no">UAT test site. This is not the live website.</div>
 @endif
 <a class="skip-link" href="#main">Skip to content</a>
+@if ($siteNotice = \App\Support\SiteText::get('site.notice'))
+    <div class="site-notice" role="status">{{ $siteNotice }}</div>
+@endif
 
 <div class="topbar">
     <div class="container topbar__inner">
@@ -142,7 +145,7 @@
         <div class="footer__grid">
             <div class="footer__col footer__col--brand">
                 <a class="footer__logo" href="{{ route('home') }}"><img src="{{ asset('images/logo.jpg') }}" alt="{{ config('afroiso.name') }}"></a>
-                <p>AfroISO Institute &amp; Consultants is a Harare-based training institute, consultancy and publisher for ISO management system standards.</p>
+                <p>{{ \App\Support\SiteText::get('footer.blurb') }}</p>
             </div>
             <div class="footer__col">
                 <div class="footer__heading">Quick links</div>
@@ -198,22 +201,15 @@
         </div>
 
         @php
-            // Facebook, LinkedIn, Instagram and WhatsApp always show; the others show once they have a link.
-            // Add the links in .env (SOCIAL_FACEBOOK and so on). An icon without a link stays on the page.
-            $always = ['facebook', 'linkedin', 'instagram', 'whatsapp'];
-            $social = [];
-            foreach (config('afroiso.social', []) as $network => $url) {
-                if ($url || in_array($network, $always, true)) {
-                    $social[$network] = $url;
-                }
-            }
+            // An icon shows once it has a link. The links are added under Website text > Social links in the admin panel.
+            $social = array_filter(config('afroiso.social', []), fn ($url) => is_string($url) && preg_match('#^https?://#i', $url));
         @endphp
         @if ($social)
             <div class="footer__social">
                 <div class="footer__heading">Follow us</div>
                 <div class="footer__icons">
                     @foreach ($social as $network => $url)
-                        <a href="{{ $url ?: '#' }}" @if ($url) target="_blank" rel="noopener" @endif aria-label="{{ ucfirst(str_replace('-twitter', '', $network)) }}"><i class="fa-brands fa-{{ $network }}" aria-hidden="true"></i></a>
+                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ ucfirst(str_replace('-twitter', '', $network)) }}"><i class="fa-brands fa-{{ $network }}" aria-hidden="true"></i></a>
                     @endforeach
                 </div>
             </div>

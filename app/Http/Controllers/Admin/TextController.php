@@ -54,7 +54,14 @@ class TextController extends Controller
             return redirect()->route('admin.texts.index')->with('status', $item['label'].' is back to its built-in wording.');
         }
 
-        $data = $request->validate(['value' => ['required', 'string', $item['kind'] === 'line' ? 'max:200' : 'max:60000']]);
+        $rules = ['required', 'string', $item['kind'] === 'line' ? 'max:200' : 'max:60000'];
+        if ($key === 'contact.email') {
+            $rules[] = 'email';
+        }
+        if (str_starts_with($key, 'social.')) {
+            $rules[] = 'url:http,https';
+        }
+        $data = $request->validate(['value' => $rules]);
         $value = $item['kind'] === 'line' ? trim(preg_replace('/\s+/', ' ', $data['value'])) : $data['value'];
         SiteText::set($key, $value);
         $this->record($key, $item, $before, $value, $request);

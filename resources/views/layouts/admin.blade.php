@@ -74,7 +74,17 @@
         <header class="top">
             <button class="top__menu" type="button" aria-controls="side" aria-expanded="false" onclick="var s=document.getElementById('side');var o=s.classList.toggle('is-open');this.setAttribute('aria-expanded',o)"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span></button>
             <div class="top__title">@yield('title', 'Admin')</div>
-            <a class="top__user" href="{{ route('admin.account') }}"><i class="fa-solid fa-circle-user" aria-hidden="true"></i>{{ auth()->user()?->name }} <span class="tag">{{ auth()->user()?->roleLabel() }}</span></a>
+            <details class="usermenu" id="usermenu">
+                <summary class="top__user"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span class="usermenu__name">{{ auth()->user()?->name }}</span> <span class="tag">{{ auth()->user()?->roleLabel() }}</span><i class="fa-solid fa-chevron-down usermenu__caret" aria-hidden="true"></i></summary>
+                <div class="usermenu__panel">
+                    <div class="usermenu__who"><strong>{{ auth()->user()?->name }}</strong><span>{{ auth()->user()?->email }}</span></div>
+                    <a href="{{ route('admin.account') }}"><i class="fa-solid fa-key" aria-hidden="true"></i>My profile and password</a>
+                    <a href="{{ route('admin.two-factor.show') }}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Two-step login</a>
+                    <a href="{{ route('home') }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>View website</a>
+                    <form method="post" action="{{ route('admin.logout') }}">@csrf<button type="submit"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>Log out</button></form>
+                </div>
+            </details>
+            <script>document.addEventListener('click',function(e){var m=document.getElementById('usermenu');if(m&&m.open&&!m.contains(e.target)){m.open=false}});document.addEventListener('keydown',function(e){var m=document.getElementById('usermenu');if(e.key==='Escape'&&m&&m.open){m.open=false;m.querySelector('summary').focus()}});</script>
         </header>
         @if (config('afroiso.uat'))
             <div class="uat-note">UAT test site. Data here is separate from the live website.</div>

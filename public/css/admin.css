@@ -244,3 +244,20 @@ fieldset.answers .check { display: flex; margin-top: 8px; }
 @media (max-width: 480px) { .twofa-qr { max-width: 220px; margin-inline: auto; } }
 .twofa-key { word-break: break-all; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; background: #F1F3F8; padding: 2px 6px; }
+
+/* Profile menu at the top right */
+.usermenu { position: relative; margin-left: auto; }
+.usermenu > summary { list-style: none; cursor: pointer; padding: 6px 8px; border-radius: 4px; }
+.usermenu > summary::-webkit-details-marker { display: none; }
+.usermenu > summary:hover, .usermenu[open] > summary { background: #F1F3F8; }
+.usermenu__caret { font-size: 11px !important; color: #6B7488 !important; }
+.usermenu__panel { position: absolute; right: 0; top: calc(100% + 6px); min-width: 250px; background: #fff; border: 1px solid #D5DAE5; border-radius: 4px; box-shadow: 0 8px 24px rgba(15, 30, 69, 0.14); padding: 6px; z-index: 40; }
+.usermenu__who { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; border-bottom: 1px solid #E6E9F0; margin-bottom: 4px; overflow-wrap: anywhere; }
+.usermenu__who span { color: #6B7488; font-size: 13px; }
+.usermenu__panel a, .usermenu__panel button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; color: #1F2937; font: inherit; text-decoration: none; background: none; border: 0; border-radius: 3px; cursor: pointer; text-align: left; }
+.usermenu__panel a:hover, .usermenu__panel button:hover { background: #F1F3F8; }
+.usermenu__panel i { width: 18px; color: #0F1E45; text-align: center; }
+@media (max-width: 640px) {
+    .usermenu__name, .usermenu .tag { display: none; }
+    .usermenu__panel { position: fixed; right: 10px; left: 10px; top: 56px; min-width: 0; }
+}

@@ -7,7 +7,7 @@
     <div class="container">
         <div class="eyebrow eyebrow--light">About the institute</div>
         <h1>A training institute, a consultancy and a publisher under one roof.</h1>
-        <p>AfroISO Institute &amp; Consultants helps African professionals and organisations understand, implement and audit ISO management system standards.</p>
+        <p>{{ \App\Support\SiteText::get('about.intro') }}</p>
     </div>
 </section>
 
@@ -22,8 +22,8 @@
         <div class="about__body">
             <div class="eyebrow">Who we are</div>
             <h2>What AfroISO is all about</h2>
-            <p>AfroISO Institute &amp; Consultants is based in Harare, Zimbabwe. We teach the ISO management system standards for quality, environment, occupational health and safety, and information security, together with food safety and internal auditor training.</p>
-            <p>Our courses are delivered through our e-learning platform, so you can study from anywhere. Our consultants work alongside organisations preparing for certification, and we publish and distribute books and magazines on standards.</p>
+            <p>{{ \App\Support\SiteText::get('about.who_1') }}</p>
+            <p>{{ \App\Support\SiteText::get('about.who_2') }}</p>
             <div class="about__place"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>{{ config('afroiso.address') }}</span></div>
         </div>
     </div>
