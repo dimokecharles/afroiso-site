@@ -7,15 +7,16 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'role', 'is_active'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use Concerns\Audited, HasFactory, Notifiable;
 
     /** A new login is an active administrator unless it is given something else. */
     protected $attributes = ['role' => 'admin', 'is_active' => true];
@@ -34,6 +35,24 @@ class User extends Authenticatable
         'facilitator' => ['marking'],
     ];
 
+    /** Whether this person has finished setting up two-step login with an authenticator app. */
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
+    }
+
+    /** Administrators and Finance must use two-step login. The roles are listed in config/afroiso.php. */
+    public function requiresTwoFactor(): bool
+    {
+        return in_array($this->role ?: 'admin', config('afroiso.two_factor_roles', []), true);
+    }
+
+    /** True when this person must set up two-step login before they can use anything else in the panel. */
+    public function needsTwoFactorSetup(): bool
+    {
+        return config('afroiso.require_two_factor') && $this->requiresTwoFactor() && ! $this->hasTwoFactor();
+    }
+
     public function canAccess(string $area): bool
     {
         if (! $this->is_active) {
@@ -46,7 +65,7 @@ class User extends Authenticatable
     }
 
     /** The courses a facilitator marks. */
-    public function facilitatedCourses(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function facilitatedCourses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'course_facilitator');
     }
@@ -78,6 +97,11 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
+            'must_change_password' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 }

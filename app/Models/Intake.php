@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class Intake extends Model
 {
+    use Concerns\Audited;
+
     protected $fillable = ['course_id', 'starts_on', 'ends_on', 'fee', 'seats', 'is_open'];
 
     protected $casts = ['starts_on' => 'date', 'ends_on' => 'date', 'fee' => 'decimal:2', 'seats' => 'integer', 'is_open' => 'boolean'];
@@ -43,7 +45,7 @@ class Intake extends Model
 
     public function label(): string
     {
-        return $this->starts_on->format('j F Y') . ($this->ends_on ? ' to ' . $this->ends_on->format('j F Y') : '');
+        return $this->starts_on->format('j F Y').($this->ends_on ? ' to '.$this->ends_on->format('j F Y') : '');
     }
 
     /** Seats still free, counting paid enrolments only. Null when the intake has no limit. */
@@ -69,7 +71,7 @@ class Intake extends Model
     /** Once a day, move every course's start date on to its next intake, so a date that has passed does not stay on the website. */
     public static function refreshStartDates(): void
     {
-        if (Cache::add('intakes:start-dates:' . Carbon::today()->toDateString(), true, now()->addDay())) {
+        if (Cache::add('intakes:start-dates:'.Carbon::today()->toDateString(), true, now()->addDay())) {
             Course::has('intakes')->get()->each->syncStartDate();
         }
     }

@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Support\SimpleText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 class Course extends Model
 {
+    use Concerns\Audited;
+
     protected $fillable = [
         'title', 'slug', 'code', 'category', 'summary', 'description',
         'fee', 'delivery', 'start_date', 'is_published', 'sort_order',
@@ -60,7 +63,7 @@ class Course extends Model
         return $this->hasMany(Assignment::class)->orderBy('id');
     }
 
-    public function facilitators(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function facilitators(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'course_facilitator');
     }
@@ -112,7 +115,7 @@ class Course extends Model
             return 'On request';
         }
 
-        return 'US$' . rtrim(rtrim(number_format((float) $this->fee, 2), '0'), '.');
+        return 'US$'.rtrim(rtrim(number_format((float) $this->fee, 2), '0'), '.');
     }
 
     /**
@@ -121,7 +124,7 @@ class Course extends Model
      */
     public function descriptionHtml(): string
     {
-        return \App\Support\SimpleText::toHtml($this->description);
+        return SimpleText::toHtml($this->description);
     }
 
     public function startLabel(): string

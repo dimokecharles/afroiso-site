@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 /** A consulting engagement for one client. The stages follow the four steps shown on the public Consulting page. */
 class Project extends Model
 {
+    use Concerns\Audited;
+
     public const STAGES = [
         'proposal' => 'Proposal',
         'gap-analysis' => 'Gap analysis',
@@ -66,6 +68,6 @@ class Project extends Model
 
     public function valueLabel(): string
     {
-        return $this->value === null ? 'Not set' : 'US$' . number_format((float) $this->value, 2);
+        return $this->value === null ? 'Not set' : 'US$'.number_format((float) $this->value, 2);
     }
 }

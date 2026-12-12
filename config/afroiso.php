@@ -31,6 +31,14 @@ return [
     // Enquiries from the website are emailed to this address.
     'office_email' => env('OFFICE_EMAIL', 'info@afroisoconsultants.org'),
 
+    // Roles that must use two-step login (an authenticator app). Set REQUIRE_TWO_FACTOR=false only for local testing.
+    'two_factor_roles' => ['admin', 'finance'],
+    'require_two_factor' => (bool) env('REQUIRE_TWO_FACTOR', true),
+
+    // Extra addresses (comma separated) that are emailed when the bank details shown to customers are changed.
+    // Every active administrator is always emailed as well.
+    'alert_emails' => array_values(array_filter(array_map('trim', explode(',', (string) env('ALERT_EMAILS', ''))))),
+
     // First admin account, created by "php artisan db:seed".
     'admin_email' => env('ADMIN_EMAIL', 'admin@afroisoconsultants.org'),
     'admin_password' => env('ADMIN_PASSWORD'),

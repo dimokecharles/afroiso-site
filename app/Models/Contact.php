@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 class Contact extends Model
 {
+    use Concerns\Audited;
+
     protected $fillable = ['name', 'email', 'phone', 'organisation', 'country', 'source'];
 
     public function enquiries(): HasMany

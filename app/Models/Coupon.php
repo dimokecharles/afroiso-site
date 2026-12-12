@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Coupon extends Model
 {
+    use Concerns\Audited;
+
     protected $fillable = ['code', 'type', 'value', 'course_id', 'max_uses', 'expires_on', 'is_active'];
 
     protected $casts = ['value' => 'decimal:2', 'max_uses' => 'integer', 'expires_on' => 'date', 'is_active' => 'boolean'];
@@ -22,7 +24,7 @@ class Coupon extends Model
 
     public function label(): string
     {
-        return $this->type === 'percent' ? rtrim(rtrim(number_format((float) $this->value, 2), '0'), '.') . '% off' : 'US$' . number_format((float) $this->value, 2) . ' off';
+        return $this->type === 'percent' ? rtrim(rtrim(number_format((float) $this->value, 2), '0'), '.').'% off' : 'US$'.number_format((float) $this->value, 2).' off';
     }
 
     /** Orders that hold this code: paid ones, and unpaid ones still open. */

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A notice from staff to students: to everyone, or to the students of one course. Shown in the portal and sent by email. */
 class Announcement extends Model
 {
+    use Concerns\Audited;
+
     protected $fillable = ['user_id', 'course_id', 'title', 'body', 'emailed_count'];
 
     public function course(): BelongsTo

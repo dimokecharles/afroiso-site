@@ -2,8 +2,14 @@
 
 namespace App\Models;
 
+use App\Mail\ApplicationMessage;
+use App\Mail\StudentNotice;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /**
@@ -12,6 +18,8 @@ use Illuminate\Support\Str;
  */
 class Order extends Model
 {
+    use Concerns\Audited;
+
     public const TYPES = ['enrolment' => 'Course enrolment', 'publication' => 'Publication order', 'invoice' => 'Consulting invoice', 'team' => 'Team package'];
 
     public const STATUSES = ['pending' => 'Awaiting payment', 'paid' => 'Paid', 'failed' => 'Payment failed', 'cancelled' => 'Cancelled', 'refunded' => 'Refunded'];
@@ -40,7 +48,7 @@ class Order extends Model
         });
 
         static::created(function (Order $order) {
-            $order->forceFill(['reference' => 'AFR-' . $order->created_at->format('Y') . '-' . str_pad((string) $order->id, 5, '0', STR_PAD_LEFT)])->saveQuietly();
+            $order->forceFill(['reference' => 'AFR-'.$order->created_at->format('Y').'-'.str_pad((string) $order->id, 5, '0', STR_PAD_LEFT)])->saveQuietly();
         });
     }
 
@@ -54,7 +62,7 @@ class Order extends Model
         return $this->belongsTo(Publication::class);
     }
 
-    public function teamPurchase(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function teamPurchase(): HasOne
     {
         return $this->hasOne(TeamPurchase::class);
     }
@@ -96,14 +104,14 @@ class Order extends Model
             $purchase = TeamPurchase::create(['order_id' => $this->id, 'team_package_id' => $package?->id, 'course_id' => $this->course_id, 'seats' => $seats]);
 
             try {
-                \Illuminate\Support\Facades\Mail::to($this->customer_email)->send(new \App\Mail\StudentNotice(
-                    'Your team package is ready: ' . $this->reference,
-                    'Dear ' . $this->customer_name . ",\n\nThank you. Your payment for " . $this->description . " was received.\n\nUse your private team page to give each seat to a member of your team. Each person gets an email invitation to register, with nothing more to pay. Keep the link safe: anyone who has it can manage your seats.",
+                Mail::to($this->customer_email)->send(new StudentNotice(
+                    'Your team package is ready: '.$this->reference,
+                    'Dear '.$this->customer_name.",\n\nThank you. Your payment for ".$this->description." was received.\n\nUse your private team page to give each seat to a member of your team. Each person gets an email invitation to register, with nothing more to pay. Keep the link safe: anyone who has it can manage your seats.",
                     'Open my team page',
                     $purchase->manageUrl(),
                 ));
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Team package email could not be sent: ' . $e->getMessage());
+                Log::warning('Team package email could not be sent: '.$e->getMessage());
             }
         }
 
@@ -113,9 +121,9 @@ class Order extends Model
             $application->student->activate();
 
             try {
-                \Illuminate\Support\Facades\Mail::to($application->student->email)->send(new \App\Mail\ApplicationMessage($application, 'welcome'));
+                Mail::to($application->student->email)->send(new ApplicationMessage($application, 'welcome'));
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Welcome email could not be sent: ' . $e->getMessage());
+                Log::warning('Welcome email could not be sent: '.$e->getMessage());
             }
         });
     }
@@ -132,7 +140,7 @@ class Order extends Model
         return $this->type === 'publication' && $this->isPaid() && $this->fulfilled_at === null;
     }
 
-    public function scopeToSend(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    public function scopeToSend(Builder $query): Builder
     {
         return $query->where('type', 'publication')->where('status', 'paid')->whereNull('fulfilled_at');
     }
@@ -160,14 +168,14 @@ class Order extends Model
         return $this->proof_path !== null && $this->canBePaid();
     }
 
-    public function scopeProofToCheck(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    public function scopeProofToCheck(Builder $query): Builder
     {
         return $query->whereNotNull('proof_path')->whereIn('status', ['pending', 'failed']);
     }
 
     public function amountLabel(): string
     {
-        return ($this->currency === 'USD' ? 'US$' : $this->currency . ' ') . number_format((float) $this->amount, 2);
+        return ($this->currency === 'USD' ? 'US$' : $this->currency.' ').number_format((float) $this->amount, 2);
     }
 
     public function typeLabel(): string

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Enquiry extends Model
 {
+    use Concerns\Audited;
+
     /** Where a lead stands. An enquiry starts as "new" and ends as "converted" or "closed". */
     public const STATUSES = ['new' => 'New', 'contacted' => 'Contacted', 'qualified' => 'Qualified', 'converted' => 'Converted', 'closed' => 'Closed'];
 

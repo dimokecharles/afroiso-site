@@ -3,6 +3,7 @@
 /*
  * Website text that staff can edit under "Website text" in the admin panel.
  *
+ * area: optional. Only roles that can open this admin area (for example "staff", which is Administrators only) see and edit the item.
  * kind: "line" is one line, "paragraph" is a short paragraph, "page" is long text with headings and lists.
  * default: the built-in wording. Policy pages have none here; their built-in drafts are in
  * resources/views/pages/policies.
@@ -36,6 +37,7 @@ return [
         'payments.bank_details' => [
             'label' => 'Bank details shown to customers who pay by bank transfer',
             'group' => 'Payments',
+            'area' => 'staff',
             'kind' => 'paragraph',
             'default' => '',
         ],

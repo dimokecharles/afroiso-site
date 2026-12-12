@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -13,6 +14,8 @@ use Illuminate\Support\Str;
  */
 class Application extends Model
 {
+    use Concerns\Audited;
+
     /** A code is good for this many minutes and this many tries. */
     public const CODE_MINUTES = 10;
 
@@ -91,7 +94,7 @@ class Application extends Model
     {
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $this->forceFill([
-            'verify_code' => \Illuminate\Support\Facades\Hash::make($code),
+            'verify_code' => Hash::make($code),
             'verify_expires_at' => now()->addMinutes(self::CODE_MINUTES),
             'verify_attempts' => 0,
             'verify_sent_at' => now(),
@@ -118,7 +121,7 @@ class Application extends Model
 
     public function reference(): string
     {
-        return 'APP-' . str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+        return 'APP-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
     }
 
     /** The student's private page for this application: its status, and where missing documents are added. */

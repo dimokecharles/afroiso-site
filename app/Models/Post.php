@@ -9,6 +9,8 @@ use Illuminate\Support\Str;
 /** A blog article. */
 class Post extends Model
 {
+    use Concerns\Audited;
+
     protected $fillable = ['title', 'slug', 'excerpt', 'body', 'cover_path', 'author', 'is_published', 'published_at'];
 
     protected $casts = [

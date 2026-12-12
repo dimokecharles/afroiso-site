@@ -41,6 +41,8 @@
         ],
         'Settings' => [
             ['Staff logins', 'admin.staff.index', 'admin.staff.*', 'fa-users-gear', 'staff'],
+            ['Activity log', 'admin.activity.index', 'admin.activity.*', 'fa-clipboard-list', 'staff'],
+            ['Login history', 'admin.logins.index', 'admin.logins.*', 'fa-clock-rotate-left', 'staff'],
         ],
     ];
     // Show only the parts of the panel this person's role includes.
@@ -62,7 +64,8 @@
             @endforeach
         </nav>
         <div class="side__foot">
-            <a href="{{ route('admin.account') }}" @class(['is-active' => request()->routeIs('admin.account')])><i class="fa-solid fa-key" aria-hidden="true"></i>My password</a>
+            <a href="{{ route('admin.account') }}" @class(['is-active' => request()->routeIs('admin.account')])><i class="fa-solid fa-key" aria-hidden="true"></i>My profile and password</a>
+            <a href="{{ route('admin.two-factor.show') }}" @class(['is-active' => request()->routeIs('admin.two-factor.*')])><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Two-step login</a>
             <a href="{{ route('home') }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>View website</a>
             <form method="post" action="{{ route('admin.logout') }}">@csrf<button type="submit"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>Log out</button></form>
         </div>

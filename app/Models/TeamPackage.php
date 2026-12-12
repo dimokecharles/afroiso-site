@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A bundle of seats on one course, sold to a company at one price. */
 class TeamPackage extends Model
 {
+    use Concerns\Audited;
+
     protected $fillable = ['course_id', 'title', 'seats', 'price', 'is_active'];
 
     protected $casts = ['seats' => 'integer', 'price' => 'decimal:2', 'is_active' => 'boolean'];
@@ -25,11 +27,11 @@ class TeamPackage extends Model
 
     public function priceLabel(): string
     {
-        return 'US$' . number_format((float) $this->price, 2);
+        return 'US$'.number_format((float) $this->price, 2);
     }
 
     public function perSeatLabel(): string
     {
-        return 'US$' . number_format((float) $this->price / max(1, $this->seats), 2);
+        return 'US$'.number_format((float) $this->price / max(1, $this->seats), 2);
     }
 }

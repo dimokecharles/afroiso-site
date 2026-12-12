@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One file a student handed in for an assignment, with the facilitator's mark and feedback once marked. */
 class Submission extends Model
 {
+    use Concerns\Audited;
+
     public const STATUSES = ['submitted' => 'Waiting to be marked', 'marked' => 'Marked', 'resubmit' => 'Sent back to the student'];
 
     protected $fillable = ['assignment_id', 'student_id', 'original_name', 'path', 'mime', 'size', 'comment', 'status', 'mark', 'feedback', 'marked_by', 'marked_at'];
@@ -48,6 +50,6 @@ class Submission extends Model
 
     public function sizeLabel(): string
     {
-        return $this->size >= 1048576 ? round($this->size / 1048576, 1) . ' MB' : max(1, (int) round($this->size / 1024)) . ' KB';
+        return $this->size >= 1048576 ? round($this->size / 1048576, 1).' MB' : max(1, (int) round($this->size / 1024)).' KB';
     }
 }

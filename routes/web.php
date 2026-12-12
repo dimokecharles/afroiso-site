@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin;
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\NewsletterController;
-use App\Http\Controllers\TeamController;
-use App\Http\Controllers\Student;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\Student;
+use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
 // Public website
@@ -95,12 +95,19 @@ Route::get('/{policy}', [SiteController::class, 'policy'])
 Route::prefix('admin')->group(function () {
     Route::get('/login', [Admin\AuthController::class, 'show'])->name('login');
     Route::post('/login', [Admin\AuthController::class, 'login'])->name('login.attempt')->middleware('throttle:10,1');
+    Route::get('/two-factor-challenge', [Admin\AuthController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('/two-factor-challenge', [Admin\AuthController::class, 'verifyChallenge'])->name('two-factor.verify')->middleware('throttle:10,1');
 
     Route::middleware(['auth:web', 'area:self'])->name('admin.')->group(function () {
         Route::post('/logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('account', [Admin\AccountController::class, 'edit'])->name('account');
         Route::put('account', [Admin\AccountController::class, 'update'])->name('account.update');
+        Route::put('account/profile', [Admin\AccountController::class, 'updateProfile'])->name('account.profile');
+        Route::get('two-factor', [Admin\TwoFactorController::class, 'show'])->name('two-factor.show');
+        Route::post('two-factor', [Admin\TwoFactorController::class, 'confirm'])->name('two-factor.confirm')->middleware('throttle:10,1');
+        Route::post('two-factor/recovery-codes', [Admin\TwoFactorController::class, 'regenerate'])->name('two-factor.regenerate')->middleware('throttle:10,1');
+        Route::delete('two-factor', [Admin\TwoFactorController::class, 'disable'])->name('two-factor.disable')->middleware('throttle:10,1');
         Route::post('notes', [Admin\NoteController::class, 'store'])->name('notes.store');
 
         // Each group below is one area of the panel. A staff member's role decides which areas they can open.
@@ -194,6 +201,10 @@ Route::prefix('admin')->group(function () {
         });
         Route::middleware('area:staff')->group(function () {
             Route::resource('staff', Admin\StaffController::class)->except(['show', 'destroy']);
+            Route::post('staff/{staff}/reset-two-factor', [Admin\StaffController::class, 'resetTwoFactor'])->name('staff.reset-two-factor');
+            Route::get('activity', [Admin\ActivityController::class, 'index'])->name('activity.index');
+            Route::get('activity/export', [Admin\ActivityController::class, 'export'])->name('activity.export');
+            Route::get('logins', [Admin\ActivityController::class, 'logins'])->name('logins.index');
         });
     });
 });
