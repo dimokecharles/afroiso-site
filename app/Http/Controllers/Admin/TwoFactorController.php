@@ -25,7 +25,7 @@ class TwoFactorController extends Controller
             'person' => $person,
             'enabled' => false,
             'secret' => $secret,
-            'qr' => QrCode::svg(Totp::uri($secret, $person->email, config('afroiso.name').' admin')),
+            'qr' => QrCode::plainSvg(Totp::uri($secret, $person->email, 'AfroISO')),
             'required' => $person->requiresTwoFactor(),
         ]);
     }

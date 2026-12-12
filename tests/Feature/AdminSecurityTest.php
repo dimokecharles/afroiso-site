@@ -121,7 +121,7 @@ class AdminSecurityTest extends TestCase
     public function test_setting_up_two_step_login_needs_a_correct_code_and_shows_recovery_codes_once(): void
     {
         $person = $this->staff('finance');
-        $this->actingAs($person)->get('/admin/two-factor')->assertOk()->assertSee('<svg', false);
+        $this->actingAs($person)->get('/admin/two-factor')->assertOk()->assertSee('<svg', false)->assertSee('class="twofa-qr"', false)->assertDontSee('<?xml', false);
         $secret = session('two_factor.pending_secret');
 
         $this->post('/admin/two-factor', ['code' => '000000'])->assertSessionHasErrors('code');

@@ -55,8 +55,8 @@
             <li>In the app, add an account and scan this picture.</li>
             <li>Type the six-digit code the app shows, then press Turn on.</li>
         </ol>
-        <div class="qr" role="img" aria-label="QR code for your authenticator app">{!! $qr !!}</div>
-        <p>If you cannot scan it, type this key into the app instead: <code>{{ trim(chunk_split($secret, 4, ' ')) }}</code></p>
+        <div class="twofa-qr">{!! $qr !!}</div>
+        <p>If you cannot scan it, type this key into the app instead: <code class="twofa-key">{{ trim(chunk_split($secret, 4, ' ')) }}</code></p>
         <form method="post" action="{{ route('admin.two-factor.confirm') }}" class="form">
             @csrf
             <div class="field">
